@@ -2872,7 +2872,12 @@ async function loadGalleryPhotos(){
   const tabName=getGalleryTabName();
   try{
     const rows=await fetchTab(tabName);
-    if(!rows||rows.length<=1){
+    // Validate this is actually a photos tab (header row should contain "File ID")
+    if(!rows||rows.length<1||(rows[0][0]||'').trim()!=='File ID'){
+      grid.innerHTML='<div class="gallery-empty">No photos yet. Upload some!</div>';
+      return;
+    }
+    if(rows.length<=1){
       grid.innerHTML='<div class="gallery-empty">No photos yet. Upload some!</div>';
       return;
     }
@@ -2880,7 +2885,7 @@ async function loadGalleryPhotos(){
     for(let i=1;i<rows.length;i++){
       const fileId=(rows[i][0]||'').trim();
       const caption=(rows[i][1]||'').trim();
-      if(!fileId)continue;
+      if(!fileId||fileId.length<10)continue;
       const thumbUrl='https://drive.google.com/thumbnail?id='+fileId+'&sz=w400';
       const fullUrl='https://drive.google.com/uc?id='+fileId;
       html+=`<div class="gallery-thumb" onclick="openLightbox('${fullUrl}')">
