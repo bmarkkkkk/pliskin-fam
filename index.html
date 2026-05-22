@@ -1113,12 +1113,13 @@
 
     <div class="info-tabs-wrap" id="infoTabsWrap" style="display:none"></div>
 
-    <div class="footer" id="siteFooter">Live Leaderboard</div>
     <div class="gallery-links" id="galleryLinks" style="display:none">
       <span class="gallery-link" id="scorecardsLink">📋 Scorecards <span style="color:var(--gold)">→</span></span>
       <span class="gallery-link" id="galleryLink">📸 Photo Gallery <span style="color:var(--gold)">→</span></span>
     </div>
     <div style="text-align:center;padding-bottom:24px"><span class="admin-header-btn" id="adminHeaderBtn">Setup</span></div>
+    <div class="footer" id="siteFooter">Live Leaderboard</div>
+
   <button class="score-entry-fab" id="scoreEntryFab" style="display:none"><span class="fab-dot"></span>Enter Scores</button>
   <div class="pin-modal-overlay" id="pinModal"><div class="pin-sheet"><div class="pin-sheet-title" id="pinTitle">Enter PIN</div><div class="pin-sheet-sub" id="pinSub">Enter your PIN to continue</div><div class="pin-dots-row" id="pinDots"><div class="pin-dot-el"></div><div class="pin-dot-el"></div><div class="pin-dot-el"></div><div class="pin-dot-el"></div></div><div class="numpad-grid"><button class="np-btn" data-n="1">1</button><button class="np-btn" data-n="2">2</button><button class="np-btn" data-n="3">3</button><button class="np-btn" data-n="4">4</button><button class="np-btn" data-n="5">5</button><button class="np-btn" data-n="6">6</button><button class="np-btn" data-n="7">7</button><button class="np-btn" data-n="8">8</button><button class="np-btn" data-n="9">9</button><button class="np-btn np-empty"></button><button class="np-btn" data-n="0">0</button><button class="np-btn np-del" id="pinDel">⌫</button></div><div class="pin-error-msg" id="pinError"></div></div></div>
   <div class="modal-overlay" id="scorerModal"><div class="scorer-sheet"><div class="scorer-header"><div class="scorer-header-top"><div class="scorer-title-area"><div class="scorer-title-text">Enter Scores</div><div class="scorer-course-text" id="scorerCourseName"></div></div><button class="scorer-back-btn" id="scorerClose">✕ Close</button></div><div style="display:flex;gap:4px;margin-bottom:8px" id="scorerModeToggle"><button class="scorer-rtab active" id="scorerModeScores" onclick="switchScorerMode('scores')">Scores</button><button class="scorer-rtab inactive" id="scorerModeSkins" onclick="switchScorerMode('skins')">Skins</button></div><div class="scorer-round-tabs" id="scorerRoundTabs"></div><div class="scorer-progress-row"><div class="scorer-prog-bar"><div class="scorer-prog-fill" id="scorerProgFill" style="width:0%"></div></div><div class="scorer-prog-label" id="scorerProgLabel">0 / 0 done</div></div></div><div class="scorer-body" id="scorerBody"></div></div></div>
@@ -2823,8 +2824,9 @@ function openGallery(category,context){
   document.getElementById('galleryTitle').textContent=category==='scorecards'?'Scorecards':'Photo Gallery';
   // Hide current page content
   if(context==='invitational'){
-    document.querySelectorAll('#yearControls,.controls,#championBanner,#countdownBanner,#countdownLive,#highlights,#teamSection,#chartSection,#skinsSection,#individualSection,#historySection,#coursesSection,#hcSection,#infoTabsWrap,#recordsLinkWrap,#courseInfoCard,#galleryLinks').forEach(el=>el.style.display='none');
+    document.querySelectorAll('#yearControls,.controls,#championBanner,#countdownBanner,#countdownLive,#highlights,#teamSection,#chartSection,#skinsSection,#individualSection,#historySection,#coursesSection,#hcSection,#infoTabsWrap,#recordsLinkWrap,#courseInfoCard,#galleryLinks,#siteFooter').forEach(el=>el.style.display='none');
     document.getElementById('scoreEntryFab').style.display='none';
+    document.querySelector('#adminHeaderBtn').parentElement.style.display='none';
   }else{
     document.querySelectorAll('#lgYearControls,#lgViewControls,#lgStandingsSection,#lgMatchesSection,#lgHcSection,#lgChampBanner,#lgRecordsLinkWrap,#lgGalleryLinks').forEach(el=>el.style.display='none');
     document.getElementById('lgScorerFab').style.display='none';
@@ -2839,8 +2841,22 @@ function closeGallery(){
   galleryOpen=false;
   document.getElementById('galleryPage').classList.remove('show');
   if(galleryContext==='invitational'){
-    document.getElementById('galleryLinks').style.display='';
+    // Restore all invitational elements
+    document.getElementById('mainHeader').style.display='';
+    document.getElementById('siteFooter').style.display='';
+    document.querySelectorAll('.controls').forEach(el=>el.style.display='flex');
+    if(availableYears.length>1)document.getElementById('yearControls').style.display='flex';
+    document.querySelectorAll('#individualSection,#historySection,#coursesSection,#hcSection').forEach(el=>el.style.display='block');
+    if(teamMode){document.getElementById('teamSection').style.display='block';document.getElementById('chartSection').style.display='block'}
+    document.getElementById('recordsLinkWrap').style.display='block';
     document.getElementById('scoreEntryFab').style.display='flex';
+    document.getElementById('galleryLinks').style.display='';
+    document.querySelector('#adminHeaderBtn').parentElement.style.display='';
+    if(infoTabs.length)document.getElementById('infoTabsWrap').style.display='flex';
+    document.getElementById('championBanner').style.display='';
+    document.getElementById('countdownBanner').style.display='';
+    document.getElementById('countdownLive').style.display='';
+    document.getElementById('courseInfoCard').style.display='';
     lastCSV='';load();
   }else{
     document.getElementById('lgGalleryLinks').style.display='';
@@ -2961,7 +2977,8 @@ function initModeSwitcher(){
       lgMode=mode;
       if(mode==='league'){
         // Hide all invitational elements
-        document.querySelectorAll('#mainHeader,#yearControls,#courseInfoCard,#championBanner,#countdownBanner,#countdownLive,#highlights,#teamSection,#chartSection,#skinsSection,#individualSection,#historySection,#coursesSection,#hcSection,#infoTabsWrap,#recordsLinkWrap,#siteFooter,#recordsPage,#lgYearControls').forEach(el=>{if(el)el.style.display='none'});
+        document.querySelectorAll('#mainHeader,#yearControls,#courseInfoCard,#championBanner,#countdownBanner,#countdownLive,#highlights,#teamSection,#chartSection,#skinsSection,#individualSection,#historySection,#coursesSection,#hcSection,#infoTabsWrap,#recordsLinkWrap,#siteFooter,#recordsPage,#lgYearControls,#galleryLinks').forEach(el=>{if(el)el.style.display='none'});
+        document.querySelector('#adminHeaderBtn').parentElement.style.display='none';
         recordsOpen=false;
         document.querySelectorAll('.controls').forEach(el=>el.style.display='none');
         document.getElementById('scoreEntryFab').style.display='none';
@@ -2997,6 +3014,8 @@ function initModeSwitcher(){
         document.getElementById('recordsLinkWrap').style.display='block';
         document.getElementById('scoreEntryFab').style.display='flex';
         if(infoTabs.length)document.getElementById('infoTabsWrap').style.display='flex';
+        document.getElementById('galleryLinks').style.display='';
+        document.querySelector('#adminHeaderBtn').parentElement.style.display='';
         stopLgPolling();
         lastCSV='';load();
       }
