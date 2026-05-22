@@ -112,7 +112,10 @@
     .gallery-header h2 { font-family:'Cormorant Garamond',serif; font-weight:700; font-size:1.4rem; color:var(--cream); margin:0 0 4px; }
     .gallery-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; margin-bottom:24px; }
     .gallery-thumb { aspect-ratio:1; border-radius:var(--radius); overflow:hidden; cursor:pointer; background:var(--surface-1); border:1px solid var(--border); position:relative; }
-    .gallery-thumb img { width:100%; height:100%; object-fit:cover; transition:transform 0.2s; }
+    .gallery-thumb img { width:100%; height:100%; object-fit:cover; transition:transform 0.2s; cursor:pointer; }
+    .gallery-delete { position:absolute; top:6px; right:6px; width:24px; height:24px; background:rgba(0,0,0,0.6); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.6rem; cursor:pointer; opacity:0; transition:opacity 0.2s; }
+    .gallery-thumb:hover .gallery-delete { opacity:1; }
+    @media(hover:none){ .gallery-delete { opacity:0.7; } }
     @media(hover:hover){.gallery-thumb:hover img { transform:scale(1.05); }}
     .gallery-empty { text-align:center; padding:60px 16px; color:var(--text-muted); font-size:0.8rem; grid-column:1/-1; }
     .gallery-upload-btn { display:inline-flex; align-items:center; gap:6px; padding:8px 16px; background:var(--surface-1); border:1px solid var(--border); border-radius:var(--radius); color:var(--text-secondary); font-family:'Outfit',sans-serif; font-size:0.75rem; font-weight:500; cursor:pointer; transition:all var(--transition); }
@@ -2888,13 +2891,47 @@ async function loadGalleryPhotos(){
       if(!fileId||fileId.length<10)continue;
       const thumbUrl='https://drive.google.com/thumbnail?id='+fileId+'&sz=w400';
       const fullUrl='https://drive.google.com/thumbnail?id='+fileId+'&sz=w1600';
-      html+=`<div class="gallery-thumb" onclick="openLightbox('${fullUrl}')">
-        <img src="${thumbUrl}" loading="lazy" alt="${esc(caption)}" />
+      html+=`<div class="gallery-thumb">
+        <img src="${thumbUrl}" loading="lazy" alt="${esc(caption)}" onclick="openLightbox('${fullUrl}')" />
+        <div class="gallery-delete" onclick="event.stopPropagation();deletePhoto('${fileId}')">🗑</div>
       </div>`;
     }
     grid.innerHTML=html||'<div class="gallery-empty">No photos yet. Upload some!</div>';
   }catch(e){
     grid.innerHTML='<div class="gallery-empty">No photos yet. Upload some!</div>';
+  }
+}
+
+
+async function deletePhoto(fileId){
+  if(!confirm('Delete this photo?'))return;
+  const tabName=getGalleryTabName();
+  const status=document.getElementById('galleryUploadStatus');
+  status.textContent='Deleting...';
+  try{
+    const res=await fetch(APPS_SCRIPT_URL,{
+      method:'POST',
+      redirect:'follow',
+      headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({
+        action:'deletePhoto',
+        pin:scorerPIN,
+        fileId:fileId,
+        tabName:tabName
+      })
+    });
+    const txt=await res.text();
+    let d;
+    try{d=JSON.parse(txt)}catch(e){const m=txt.match(/\{[^]*?\}/);d=m?JSON.parse(m[0]):{ok:false,error:'Parse error'}}
+    if(d&&d.ok){
+      status.textContent='Photo deleted';
+      setTimeout(()=>{status.textContent=''},2000);
+      loadGalleryPhotos();
+    }else{
+      status.textContent='Delete failed: '+(d?d.error:'Unknown');
+    }
+  }catch(err){
+    status.textContent='Delete failed: '+err.message;
   }
 }
 
