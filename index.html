@@ -104,8 +104,8 @@
 
     /* ── Gallery ── */
     .gallery-links { display:flex; justify-content:center; gap:16px; margin:8px 0 12px; }
-    .gallery-link { font-family:'Outfit',sans-serif; font-size:0.75rem; color:var(--text-secondary); cursor:pointer; transition:color var(--transition); }
-    @media(hover:hover){.gallery-link:hover { color:var(--cream); }}
+    .gallery-link { display:inline-block; font-family:'Outfit',sans-serif; font-size:0.72rem; font-weight:500; color:var(--text-secondary); cursor:pointer; padding:6px 14px; border:1px solid var(--border); border-radius:var(--radius-sm); background:rgba(245,240,232,0.03); transition:all var(--transition); }
+    @media(hover:hover){.gallery-link:hover { color:var(--cream); border-color:var(--text-muted); }}
     .gallery-page { display:none; }
     .gallery-page.show { display:block; }
     .gallery-header { text-align:center; margin-bottom:20px; padding-top:8px; }
@@ -2180,6 +2180,7 @@ function showRecordsPage(){
   document.getElementById('recordsLinkWrap').style.display='none';
   document.getElementById('scoreEntryFab').style.display='none';
   document.getElementById('galleryLinks').style.display='none';
+  document.getElementById('galleryPage').classList.remove('show');galleryOpen=false;
   document.getElementById('leaguePage').style.display='none';
   document.getElementById('recordsPage').style.display='block';
   loadAllYearsAndRender();
@@ -2638,6 +2639,7 @@ async function init(){
   if(!players.length){for(let i=0;i<3;i++){await new Promise(r=>setTimeout(r,2000));await load();if(players.length)break}}
   window._pollTimer=setInterval(load,POLL_SECONDS*1000);
   showScoreFAB();
+  document.getElementById('galleryLinks').style.display='';
   setupAdminHeaderBtn();
   if(gAuthToken){if(window._authState==='league_auth'){setTimeout(()=>{document.querySelector('.mode-btn[data-mode="league"]').click();setTimeout(()=>{lgAdminAuthenticated();showAdminToast('Signed in with Google')},500)},200)}else{openAdminPanel();showAdminToast('Signed in with Google')}}
 }
