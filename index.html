@@ -2887,7 +2887,7 @@ async function loadGalleryPhotos(){
       const caption=(rows[i][1]||'').trim();
       if(!fileId||fileId.length<10)continue;
       const thumbUrl='https://drive.google.com/thumbnail?id='+fileId+'&sz=w400';
-      const fullUrl='https://drive.google.com/uc?id='+fileId;
+      const fullUrl='https://drive.google.com/thumbnail?id='+fileId+'&sz=w1600';
       html+=`<div class="gallery-thumb" onclick="openLightbox('${fullUrl}')">
         <img src="${thumbUrl}" loading="lazy" alt="${esc(caption)}" />
       </div>`;
