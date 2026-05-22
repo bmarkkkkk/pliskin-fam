@@ -101,6 +101,27 @@
     .countdown-live.show { display:block; animation:fadeUp 0.4s ease both; }
     .countdown-live-text { font-family:'Cormorant Garamond',serif; font-weight:700; font-size:1.3rem; color:var(--gold); }
 
+
+    /* ── Gallery ── */
+    .gallery-links { display:flex; justify-content:center; gap:16px; margin:8px 0 12px; }
+    .gallery-link { font-family:'Outfit',sans-serif; font-size:0.75rem; color:var(--text-secondary); cursor:pointer; transition:color var(--transition); }
+    @media(hover:hover){.gallery-link:hover { color:var(--cream); }}
+    .gallery-page { display:none; }
+    .gallery-page.show { display:block; }
+    .gallery-header { text-align:center; margin-bottom:20px; padding-top:8px; }
+    .gallery-header h2 { font-family:'Cormorant Garamond',serif; font-weight:700; font-size:1.4rem; color:var(--cream); margin:0 0 4px; }
+    .gallery-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; margin-bottom:24px; }
+    .gallery-thumb { aspect-ratio:1; border-radius:var(--radius); overflow:hidden; cursor:pointer; background:var(--surface-1); border:1px solid var(--border); position:relative; }
+    .gallery-thumb img { width:100%; height:100%; object-fit:cover; transition:transform 0.2s; }
+    @media(hover:hover){.gallery-thumb:hover img { transform:scale(1.05); }}
+    .gallery-empty { text-align:center; padding:32px 16px; color:var(--text-muted); font-size:0.8rem; }
+    .gallery-upload-btn { display:inline-flex; align-items:center; gap:6px; padding:8px 16px; background:var(--surface-1); border:1px solid var(--border); border-radius:var(--radius); color:var(--text-secondary); font-family:'Outfit',sans-serif; font-size:0.75rem; font-weight:500; cursor:pointer; transition:all var(--transition); }
+    @media(hover:hover){.gallery-upload-btn:hover { color:var(--cream); border-color:var(--text-muted); }}
+    .gallery-upload-btn.uploading { opacity:0.5; pointer-events:none; }
+    .lightbox-overlay { display:none; position:fixed; inset:0; z-index:1200; background:rgba(0,0,0,0.92); align-items:center; justify-content:center; cursor:pointer; }
+    .lightbox-overlay.open { display:flex; }
+    .lightbox-overlay img { max-width:95vw; max-height:90vh; object-fit:contain; border-radius:8px; }
+
     /* ── Mode Switcher ── */
     .mode-switcher { display:flex; gap:0; padding:8px 16px 0; }
     .mode-btn { padding:8px 16px; font-family:'Outfit',sans-serif; font-size:0.72rem; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; background:transparent; color:var(--text-muted); border:none; border-bottom:2px solid transparent; cursor:pointer; transition:all 0.2s; }
@@ -364,7 +385,8 @@
     /* Shared Modal Styles */
     .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:100; justify-content:center; align-items:flex-end; backdrop-filter:blur(4px); }
     .modal-overlay.open { display:flex; }
-    .modal-sheet { position:relative; background:var(--surface-1); border:1px solid var(--border-bright); border-radius:16px 16px 0 0; width:100%; max-width:480px; max-height:80vh; overflow-y:auto; padding:24px 20px 32px; animation:slideUp 0.3s ease; box-shadow:var(--shadow-lg); }
+    .modal-sheet { position:relative; background:var(--surface-1); border:1px solid var(--border-bright); border-radius:16px 16px 0 0; width:100%; max-width:480px; max-height:80vh; overflow-y:auto; padding:24px 20px 32px; animation:slideUp 0.3s ease; box-shadow:var(--shadow-lg); -ms-overflow-style:none; scrollbar-width:none; }
+    .modal-sheet::-webkit-scrollbar { display:none; }
     @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
 
     /* Player Modal */
@@ -561,7 +583,8 @@
     .np-btn.np-del { font-size:2rem; color:var(--text-secondary); }
     .np-btn.np-empty { background:transparent; border-color:transparent; pointer-events:none; }
     .pin-error-msg { margin-top:14px; font-size:0.75rem; color:var(--red); height:18px; text-align:center; }
-    .scorer-sheet { position:relative; background:var(--surface-1); border:1px solid var(--border-bright); border-radius:16px 16px 0 0; width:100%; max-width:480px; max-height:88vh; display:flex; flex-direction:column; animation:slideUp 0.3s ease; box-shadow:var(--shadow-lg); overflow:hidden; }
+    .scorer-sheet { position:relative; background:var(--surface-1); border:1px solid var(--border-bright); border-radius:16px 16px 0 0; width:100%; max-width:480px; max-height:88vh; display:flex; flex-direction:column; animation:slideUp 0.3s ease; box-shadow:var(--shadow-lg); overflow:hidden; -ms-overflow-style:none; scrollbar-width:none; }
+    .scorer-sheet::-webkit-scrollbar { display:none; }
     .scorer-header { background:var(--surface-2); border-bottom:1px solid var(--border); padding:14px 18px 12px; flex-shrink:0; position:relative; }
     .scorer-header-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:10px; }
     .scorer-back-btn { background:none; border:none; color:var(--text-secondary); font-family:'Outfit',sans-serif; font-size:0.88rem; font-weight:600; cursor:pointer; padding:6px 10px; position:absolute; top:10px; right:12px; }
@@ -956,8 +979,13 @@
       <button class="score-entry-fab" id="lgScorerFab" style="display:none" onclick="openLgScorerModal()"><span class="fab-dot"></span> Enter Scores</button>
 
       <!-- League Admin FAB -->
-      <div class="admin-fab" id="lgAdminFab" style="display:none" onclick="openLgAdmin()">⚙</div>
 
+
+      <div class="gallery-links" id="lgGalleryLinks" style="display:none">
+        <span class="gallery-link" id="lgScorecardsLink">📋 Scorecards <span style="color:var(--gold)">→</span></span>
+        <span class="gallery-link" id="lgGalleryLink">📸 Photo Gallery <span style="color:var(--gold)">→</span></span>
+      </div>
+      <div style="text-align:center;padding-bottom:24px"><span class="admin-header-btn" id="lgAdminBtn" onclick="openLgAdmin()">League Setup</span></div>
       <!-- League Footer -->
       <footer class="footer" id="lgFooter"></footer>
 
@@ -982,13 +1010,41 @@
     </div>
     <!-- League Scorer Modal -->
     <div class="modal-overlay" id="lgScorerModal">
-      <div class="modal-sheet" style="max-width:480px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-          <div style="font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.2rem;color:var(--cream)">Enter Scores</div>
-          <button class="admin-close" onclick="document.getElementById('lgScorerModal').classList.remove('open')">✕</button>
+      <div class="scorer-sheet">
+        <div class="scorer-header">
+          <div class="scorer-header-top">
+            <div class="scorer-title-area">
+              <div class="scorer-title-text">League Scores</div>
+              <div class="scorer-course-text" id="lgScorerSubtitle"></div>
+            </div>
+            <button class="scorer-back-btn" onclick="document.getElementById('lgScorerModal').classList.remove('open')">✕ Close</button>
+          </div>
+          <div class="scorer-round-tabs" id="lgScorerRoundTabs"></div>
         </div>
-        <div id="lgScorerContent"></div>
+        <div class="scorer-body" id="lgScorerContent"></div>
       </div>
+    </div>
+
+
+    <!-- Gallery Page -->
+    <div id="galleryPage" class="gallery-page">
+      <div class="gallery-header">
+        <span class="records-back" id="galleryBack">← Back</span>
+        <h2 id="galleryTitle">Photo Gallery</h2>
+        <div style="margin-top:10px">
+          <label class="gallery-upload-btn" id="galleryUploadBtn">
+            📷 Upload Photos
+            <input type="file" id="galleryFileInput" accept="image/*" multiple style="display:none" />
+          </label>
+        </div>
+        <div id="galleryUploadStatus" style="font-size:0.68rem;color:var(--text-muted);margin-top:6px"></div>
+      </div>
+      <div id="galleryGrid" class="gallery-grid"></div>
+    </div>
+
+    <!-- Lightbox -->
+    <div class="lightbox-overlay" id="lightboxOverlay" onclick="this.classList.remove('open')">
+      <img id="lightboxImg" src="" />
     </div>
 
     <!-- Records Page (hidden by default) -->
@@ -1058,6 +1114,10 @@
     <div class="info-tabs-wrap" id="infoTabsWrap" style="display:none"></div>
 
     <div class="footer" id="siteFooter">Live Leaderboard</div>
+    <div class="gallery-links" id="galleryLinks" style="display:none">
+      <span class="gallery-link" id="scorecardsLink">📋 Scorecards <span style="color:var(--gold)">→</span></span>
+      <span class="gallery-link" id="galleryLink">📸 Photo Gallery <span style="color:var(--gold)">→</span></span>
+    </div>
     <div style="text-align:center;padding-bottom:24px"><span class="admin-header-btn" id="adminHeaderBtn">Setup</span></div>
   <button class="score-entry-fab" id="scoreEntryFab" style="display:none"><span class="fab-dot"></span>Enter Scores</button>
   <div class="pin-modal-overlay" id="pinModal"><div class="pin-sheet"><div class="pin-sheet-title" id="pinTitle">Enter PIN</div><div class="pin-sheet-sub" id="pinSub">Enter your PIN to continue</div><div class="pin-dots-row" id="pinDots"><div class="pin-dot-el"></div><div class="pin-dot-el"></div><div class="pin-dot-el"></div><div class="pin-dot-el"></div></div><div class="numpad-grid"><button class="np-btn" data-n="1">1</button><button class="np-btn" data-n="2">2</button><button class="np-btn" data-n="3">3</button><button class="np-btn" data-n="4">4</button><button class="np-btn" data-n="5">5</button><button class="np-btn" data-n="6">6</button><button class="np-btn" data-n="7">7</button><button class="np-btn" data-n="8">8</button><button class="np-btn" data-n="9">9</button><button class="np-btn np-empty"></button><button class="np-btn" data-n="0">0</button><button class="np-btn np-del" id="pinDel">⌫</button></div><div class="pin-error-msg" id="pinError"></div></div></div>
@@ -2119,6 +2179,7 @@ function showRecordsPage(){
   document.querySelectorAll('#yearControls, .controls, #championBanner, #highlights, #teamSection, #chartSection, #skinsSection, #individualSection, #historySection, #coursesSection, #hcSection, #infoTabsWrap, #countdownBanner, #countdownLive, #courseInfoCard').forEach(el=>el.style.display='none');
   document.getElementById('recordsLinkWrap').style.display='none';
   document.getElementById('scoreEntryFab').style.display='none';
+  document.getElementById('galleryLinks').style.display='none';
   document.getElementById('leaguePage').style.display='none';
   document.getElementById('recordsPage').style.display='block';
   loadAllYearsAndRender();
@@ -2139,6 +2200,7 @@ function hideRecordsPage(){
   document.getElementById('leaguePage').style.display='none';
   document.getElementById('recordsLinkWrap').style.display='block';
   document.getElementById('scoreEntryFab').style.display='flex';
+  document.getElementById('galleryLinks').style.display='';
   checkLeagueExists();
   if(infoTabs.length) document.getElementById('infoTabsWrap').style.display='flex';
   lastCSV='';
@@ -2568,6 +2630,7 @@ async function init(){
   document.getElementById('recordsLink').addEventListener('click',showRecordsPage);
   document.getElementById('recordsBack').addEventListener('click',hideRecordsPage);
   initModeSwitcher();
+  initGallery();
   checkLeagueExists();
   document.getElementById('championBanner').addEventListener('click',function(){const t=this.dataset.champTeam;if(t){openTeamModal(t);return}const p=this.dataset.champPlayer;if(p)openPlayerModal(p)});
   loadPINsFromConfig(configRows);
@@ -2682,7 +2745,15 @@ function openSkinsModal(){if(!skinsData.length)return;const modal=document.getEl
 /* ═══ SCORER SKINS MODE ═══ */
 function switchScorerMode(mode){scorerMode=mode;document.getElementById('scorerModeScores').className='scorer-rtab '+(mode==='scores'?'active':'inactive');document.getElementById('scorerModeSkins').className='scorer-rtab '+(mode==='skins'?'active':'inactive');if(mode==='scores'){document.getElementById('scorerRoundTabs').style.display='';document.querySelector('.scorer-progress-row').style.display='';renderScorerModal()}else{document.getElementById('scorerRoundTabs').style.display='';document.querySelector('.scorer-progress-row').style.display='none';renderScorerSkinsMode()}}
 
-async function renderScorerSkinsMode(){const tabsEl=document.getElementById('scorerRoundTabs');tabsEl.innerHTML=Array.from({length:totalRounds},(_,i)=>i+1).map(rn=>`<button class="scorer-rtab ${rn===scorerActiveRound?'active':'inactive'}" data-rn="${rn}">R${rn}</button>`).join('');tabsEl.querySelectorAll('.scorer-rtab').forEach(btn=>{btn.addEventListener('click',()=>{scorerActiveRound=parseInt(btn.dataset.rn);renderScorerSkinsMode()})});document.getElementById('scorerCourseName').textContent='Skins — '+(getCourseName(scorerActiveRound)||'Round '+scorerActiveRound);const body=document.getElementById('scorerBody');const raw=await fetchTab('Skins '+currentYear);const roundMatches=[];if(raw.length>1){for(let i=1;i<raw.length;i++){const r=raw[i];if(parseInt(r[0])===scorerActiveRound)roundMatches.push({row:i+1,match:parseInt(r[1])||0,p1:(r[2]||'').trim(),p2:(r[3]||'').trim(),p3:(r[4]||'').trim(),p4:(r[5]||'').trim(),t1f:parseInt(r[6])||0,t1b:parseInt(r[7])||0,t2f:parseInt(r[8])||0,t2b:parseInt(r[9])||0})}}if(!roundMatches.length){body.innerHTML='<div style="padding:40px 20px;text-align:center;color:var(--text-muted)"><div style="font-size:1.1rem;margin-bottom:8px">No matchups set for Round '+scorerActiveRound+'</div><div style="font-size:0.82rem">Set up matchups in the admin Matchups tab first.</div></div>';return}const teams=[...new Set(players.map(p=>p.team).filter(Boolean))];const t1=teams[0]||'Team 1',t2=teams[1]||'Team 2';let h='';for(const m of roundMatches){const s1Teams=[m.p1,m.p2].map(n=>players.find(p=>p.name===n)?.team).filter(Boolean);const s1IsT0=s1Teams.includes(t1);const flip=!s1IsT0;const leftPlayers=flip?[m.p3,m.p4].filter(Boolean):[m.p1,m.p2].filter(Boolean);const rightPlayers=flip?[m.p1,m.p2].filter(Boolean):[m.p3,m.p4].filter(Boolean);const lf=flip?m.t2f:m.t1f;const lb=flip?m.t2b:m.t1b;const rf=flip?m.t1f:m.t2f;const rb=flip?m.t1b:m.t2b;const lfCol=flip?'I':'G';const lbCol=flip?'J':'H';const rfCol=flip?'G':'I';const rbCol=flip?'H':'J';h+=`<div class="scorer-player-card" style="margin-bottom:16px"><div style="font-size:0.62rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">Match ${m.match}</div>`;h+=`<div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:0.82rem"><div>${leftPlayers.map(n=>`<div style="font-weight:600;color:var(--cream)">${esc(n)}</div>`).join('')}<div style="font-size:0.6rem;color:var(--text-muted);margin-top:2px">${esc(t1)}</div></div><div style="color:var(--text-muted);align-self:center;font-size:0.65rem;font-weight:600">vs</div><div style="text-align:right">${rightPlayers.map(n=>`<div style="font-weight:600;color:var(--cream)">${esc(n)}</div>`).join('')}<div style="font-size:0.6rem;color:var(--text-muted);margin-top:2px">${esc(t2)}</div></div></div>`;const scStrokes=getMatchStrokes(m,scorerActiveRound);h+=`<div style="text-align:center;font-size:0.7rem;color:var(--text-muted);font-style:italic;margin:4px 0 10px">${scStrokes.text}</div>`;h+=`<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px 12px;align-items:center">`;h+=`<div style="font-size:0.65rem;font-weight:600;color:var(--text-muted);letter-spacing:0.06em">${esc(t1)}</div><div></div><div style="font-size:0.65rem;font-weight:600;color:var(--text-muted);letter-spacing:0.06em;text-align:right">${esc(t2)}</div>`;h+=`<input class="scorer-input ${lf>0?'saved':''}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${lf||''}" placeholder="—" style="text-align:center;font-size:1.2rem;padding:10px" data-skins-row="${m.row}" data-skins-col="${lfCol}" onchange="saveSkinScore(this)" />`;h+=`<div style="text-align:center;font-size:0.68rem;color:var(--text-muted)">Front 9</div>`;h+=`<input class="scorer-input ${rf>0?'saved':''}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${rf||''}" placeholder="—" style="text-align:center;font-size:1.2rem;padding:10px" data-skins-row="${m.row}" data-skins-col="${rfCol}" onchange="saveSkinScore(this)" />`;h+=`<input class="scorer-input ${lb>0?'saved':''}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${lb||''}" placeholder="—" style="text-align:center;font-size:1.2rem;padding:10px" data-skins-row="${m.row}" data-skins-col="${lbCol}" onchange="saveSkinScore(this)" />`;h+=`<div style="text-align:center;font-size:0.68rem;color:var(--text-muted)">Back 9</div>`;h+=`<input class="scorer-input ${rb>0?'saved':''}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${rb||''}" placeholder="—" style="text-align:center;font-size:1.2rem;padding:10px" data-skins-row="${m.row}" data-skins-col="${rbCol}" onchange="saveSkinScore(this)" />`;h+=`</div></div>`}body.innerHTML=h}
+async function renderScorerSkinsMode(){const tabsEl=document.getElementById('scorerRoundTabs');tabsEl.innerHTML=Array.from({length:totalRounds},(_,i)=>i+1).map(rn=>`<button class="scorer-rtab ${rn===scorerActiveRound?'active':'inactive'}" data-rn="${rn}">R${rn}</button>`).join('');tabsEl.querySelectorAll('.scorer-rtab').forEach(btn=>{btn.addEventListener('click',()=>{scorerActiveRound=parseInt(btn.dataset.rn);renderScorerSkinsMode()})});document.getElementById('scorerCourseName').textContent='Skins — '+(getCourseName(scorerActiveRound)||'Round '+scorerActiveRound);const body=document.getElementById('scorerBody');const raw=await fetchTab('Skins '+currentYear);const roundMatches=[];if(raw.length>1){for(let i=1;i<raw.length;i++){const r=raw[i];if(parseInt(r[0])===scorerActiveRound)roundMatches.push({row:i+1,match:parseInt(r[1])||0,p1:(r[2]||'').trim(),p2:(r[3]||'').trim(),p3:(r[4]||'').trim(),p4:(r[5]||'').trim(),t1f:parseInt(r[6])||0,t1b:parseInt(r[7])||0,t2f:parseInt(r[8])||0,t2b:parseInt(r[9])||0})}}if(!roundMatches.length){body.innerHTML='<div style="padding:40px 20px;text-align:center;color:var(--text-muted)"><div style="font-size:1.1rem;margin-bottom:8px">No matchups set for Round '+scorerActiveRound+'</div><div style="font-size:0.82rem">Set up matchups in the admin Matchups tab first.</div></div>';return}const teams=[...new Set(players.map(p=>p.team).filter(Boolean))];const t1=teams[0]||'Team 1',t2=teams[1]||'Team 2';let h='';for(const m of roundMatches){const s1Teams=[m.p1,m.p2].map(n=>players.find(p=>p.name===n)?.team).filter(Boolean);const s1IsT0=s1Teams.includes(t1);const flip=!s1IsT0;const leftPlayers=flip?[m.p3,m.p4].filter(Boolean):[m.p1,m.p2].filter(Boolean);const rightPlayers=flip?[m.p1,m.p2].filter(Boolean):[m.p3,m.p4].filter(Boolean);const lf=flip?m.t2f:m.t1f;const lb=flip?m.t2b:m.t1b;const rf=flip?m.t1f:m.t2f;const rb=flip?m.t1b:m.t2b;const lfCol=flip?'I':'G';const lbCol=flip?'J':'H';const rfCol=flip?'G':'I';const rbCol=flip?'H':'J';h+=`<div class="scorer-player-card" style="margin-bottom:16px"><div style="font-size:0.62rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">Match ${m.match}</div>`;h+=`<div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:0.82rem"><div>${leftPlayers.map(n=>`<div style="font-weight:600;color:var(--cream)">${esc(n)}</div>`).join('')}<div style="font-size:0.6rem;color:var(--text-muted);margin-top:2px">${esc(t1)}</div></div><div style="color:var(--text-muted);align-self:center;font-size:0.65rem;font-weight:600">vs</div><div style="text-align:right">${rightPlayers.map(n=>`<div style="font-weight:600;color:var(--cream)">${esc(n)}</div>`).join('')}<div style="font-size:0.6rem;color:var(--text-muted);margin-top:2px">${esc(t2)}</div></div></div>`;const scStrokes=getMatchStrokes(m,scorerActiveRound);h+=`<div style="text-align:center;font-size:0.7rem;color:var(--text-muted);font-style:italic;margin:4px 0 10px">${scStrokes.text}</div>`;h+=`<div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 10px;align-items:center">`;
+h+=`<div></div><div style="text-align:center;font-size:0.58rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted)">FRONT 9</div><div style="text-align:center;font-size:0.58rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted)">BACK 9</div>`;
+h+=`<div><div style="font-size:0.75rem;font-weight:600;color:var(--cream)">${esc(t1)}</div><div style="font-size:0.6rem;color:var(--text-muted)">${leftPlayers.map(n=>esc(n)).join('<br>')}</div></div>`;
+h+=`<input class="scorer-input ${lf>0?'saved':''}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${lf||''}" placeholder="—" style="text-align:center;font-size:1.2rem;padding:10px" data-skins-row="${m.row}" data-skins-col="${lfCol}" onchange="saveSkinScore(this)" />`;
+h+=`<input class="scorer-input ${lb>0?'saved':''}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${lb||''}" placeholder="—" style="text-align:center;font-size:1.2rem;padding:10px" data-skins-row="${m.row}" data-skins-col="${lbCol}" onchange="saveSkinScore(this)" />`;
+h+=`<div><div style="font-size:0.75rem;font-weight:600;color:var(--cream)">${esc(t2)}</div><div style="font-size:0.6rem;color:var(--text-muted)">${rightPlayers.map(n=>esc(n)).join('<br>')}</div></div>`;
+h+=`<input class="scorer-input ${rf>0?'saved':''}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${rf||''}" placeholder="—" style="text-align:center;font-size:1.2rem;padding:10px" data-skins-row="${m.row}" data-skins-col="${rfCol}" onchange="saveSkinScore(this)" />`;
+h+=`<input class="scorer-input ${rb>0?'saved':''}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${rb||''}" placeholder="—" style="text-align:center;font-size:1.2rem;padding:10px" data-skins-row="${m.row}" data-skins-col="${rbCol}" onchange="saveSkinScore(this)" />`;
+h+=`</div></div>`}body.innerHTML=h}
 
 async function saveSkinScore(input){const row=input.dataset.skinsRow;const col=input.dataset.skinsCol;const val=parseInt(input.value)||0;const tab='Skins '+currentYear;if(APPS_SCRIPT_URL){try{const res=await fetch(APPS_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'writeSkinScore',pin:scorerPIN,year:currentYear,tab:tab,row:parseInt(row),col:col,val:val})});const d=await res.json();if(d.ok){input.classList.add('saved');showAdminToast('Skin saved')}else throw new Error(d.error||'Failed')}catch(err){input.classList.remove('saved');showAdminToast('Save failed: '+err.message,true)}}else if(gAuthToken){try{const range=`${tab}!${col}${row}`;const res=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(range)}?valueInputOption=USER_ENTERED`,{method:'PUT',headers:{'Authorization':`Bearer ${gAuthToken}`,'Content-Type':'application/json'},body:JSON.stringify({range,values:[[val]]})});if(res.ok){input.classList.add('saved');showAdminToast('Skin saved')}else throw new Error('Write failed')}catch(err){input.classList.remove('saved');showAdminToast('Save failed: '+err.message,true)}}else{showAdminToast('Not authenticated',true)}}
 
@@ -2708,11 +2779,160 @@ async function saveInfoTab(){if(!adminInfoActiveTab){showAdminToast('No tab sele
 
 /* ═══ GOOGLE OAUTH ═══ */
 let googleClientId='181776945321-257almdmhts5sbgnj3a3q6p8bcn2dvat.apps.googleusercontent.com';
-const GOOGLE_SCOPE='https://www.googleapis.com/auth/spreadsheets';
+const GOOGLE_SCOPE='https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file';
 function startLgGoogleAuth(){const params=new URLSearchParams({client_id:googleClientId,redirect_uri:window.location.origin+window.location.pathname,response_type:'token',scope:GOOGLE_SCOPE,include_granted_scopes:'true',state:'league_auth'});window.location.href='https://accounts.google.com/o/oauth2/v2/auth?'+params.toString()}
 function startGoogleAuth(){const params=new URLSearchParams({client_id:googleClientId,redirect_uri:window.location.origin+window.location.pathname,response_type:'token',scope:GOOGLE_SCOPE,include_granted_scopes:'true',state:'admin_auth'});window.location.href='https://accounts.google.com/o/oauth2/v2/auth?'+params.toString()}
 function handleOAuthCallback(){const hash=window.location.hash;if(!hash||!hash.includes('access_token'))return;const params=new URLSearchParams(hash.slice(1));const token=params.get('access_token');const state=params.get('state');if(token&&(state==='admin_auth'||state==='league_auth')){gAuthToken=token;window._authState=state;history.replaceState(null,'',window.location.pathname+window.location.search)}}
 handleOAuthCallback();
+
+
+
+// ══════════════════════════════════════════════════════════════
+// PHOTO GALLERY MODULE
+// ══════════════════════════════════════════════════════════════
+
+let galleryOpen=false;let galleryCategory='';let galleryContext='';
+
+function initGallery(){
+  document.getElementById('scorecardsLink').addEventListener('click',()=>openPinModal('scorer',{title:'Scorecards',sub:'Enter PIN to view',onSuccess:()=>openGallery('scorecards','invitational')}));
+  document.getElementById('galleryLink').addEventListener('click',()=>openPinModal('scorer',{title:'Photo Gallery',sub:'Enter PIN to view',onSuccess:()=>openGallery('photos','invitational')}));
+  document.getElementById('lgScorecardsLink').addEventListener('click',()=>openPinModal('scorer',{title:'Scorecards',sub:'Enter PIN to view',onSuccess:()=>openGallery('scorecards','league')}));
+  document.getElementById('lgGalleryLink').addEventListener('click',()=>openPinModal('scorer',{title:'Photo Gallery',sub:'Enter PIN to view',onSuccess:()=>openGallery('photos','league')}));
+  document.getElementById('galleryBack').addEventListener('click',closeGallery);
+  document.getElementById('galleryFileInput').addEventListener('change',handleGalleryUpload);
+}
+
+function getGalleryYear(){return galleryContext==='league'?lgCurrentYear:currentYear}
+function getGalleryFolderName(){
+  const yr=getGalleryYear();
+  const prefix=galleryContext==='league'?'League':'Invitational';
+  const sub=galleryCategory==='scorecards'?'Scorecards':'Photos';
+  return prefix+' '+yr+' '+sub;
+}
+function getGalleryTabName(){
+  const yr=getGalleryYear();
+  const prefix=galleryContext==='league'?'League ':'';
+  const sub=galleryCategory==='scorecards'?'Scorecards':'Photos';
+  return prefix+sub+' '+yr;
+}
+
+function openGallery(category,context){
+  galleryCategory=category;galleryContext=context;galleryOpen=true;
+  document.getElementById('galleryTitle').textContent=category==='scorecards'?'Scorecards':'Photo Gallery';
+  // Hide current page content
+  if(context==='invitational'){
+    document.querySelectorAll('#yearControls,.controls,#championBanner,#countdownBanner,#countdownLive,#highlights,#teamSection,#chartSection,#skinsSection,#individualSection,#historySection,#coursesSection,#hcSection,#infoTabsWrap,#recordsLinkWrap,#courseInfoCard,#galleryLinks').forEach(el=>el.style.display='none');
+    document.getElementById('scoreEntryFab').style.display='none';
+  }else{
+    document.querySelectorAll('#lgYearControls,#lgViewControls,#lgStandingsSection,#lgMatchesSection,#lgHcSection,#lgChampBanner,#lgRecordsLinkWrap,#lgGalleryLinks').forEach(el=>el.style.display='none');
+    document.getElementById('lgScorerFab').style.display='none';
+    document.getElementById('lgAdminBtn').style.display='none';
+  }
+  document.getElementById('galleryPage').classList.add('show');
+  loadGalleryPhotos();
+  window.scrollTo(0,0);
+}
+
+function closeGallery(){
+  galleryOpen=false;
+  document.getElementById('galleryPage').classList.remove('show');
+  if(galleryContext==='invitational'){
+    document.getElementById('galleryLinks').style.display='';
+    document.getElementById('scoreEntryFab').style.display='flex';
+    lastCSV='';load();
+  }else{
+    document.getElementById('lgGalleryLinks').style.display='';
+    document.getElementById('lgScorerFab').style.display='';
+    document.getElementById('lgAdminBtn').style.display='';
+    renderLeague();
+  }
+}
+
+async function loadGalleryPhotos(){
+  const grid=document.getElementById('galleryGrid');
+  grid.innerHTML='<div class="gallery-empty">Loading...</div>';
+  const tabName=getGalleryTabName();
+  try{
+    const rows=await fetchTab(tabName);
+    if(!rows||rows.length<=1){
+      grid.innerHTML='<div class="gallery-empty">No photos yet. Upload some!</div>';
+      return;
+    }
+    let html='';
+    for(let i=1;i<rows.length;i++){
+      const fileId=(rows[i][0]||'').trim();
+      const caption=(rows[i][1]||'').trim();
+      if(!fileId)continue;
+      const thumbUrl='https://drive.google.com/thumbnail?id='+fileId+'&sz=w400';
+      const fullUrl='https://drive.google.com/uc?id='+fileId;
+      html+=`<div class="gallery-thumb" onclick="openLightbox('${fullUrl}')">
+        <img src="${thumbUrl}" loading="lazy" alt="${esc(caption)}" />
+      </div>`;
+    }
+    grid.innerHTML=html||'<div class="gallery-empty">No photos yet. Upload some!</div>';
+  }catch(e){
+    grid.innerHTML='<div class="gallery-empty">No photos yet. Upload some!</div>';
+  }
+}
+
+function openLightbox(url){
+  document.getElementById('lightboxImg').src=url;
+  document.getElementById('lightboxOverlay').classList.add('open');
+}
+
+async function handleGalleryUpload(e){
+  const files=e.target.files;
+  if(!files||!files.length)return;
+  const btn=document.getElementById('galleryUploadBtn');
+  const status=document.getElementById('galleryUploadStatus');
+  btn.classList.add('uploading');
+  status.textContent='Uploading '+files.length+' photo'+(files.length>1?'s':'')+'...';
+
+  const tabName=getGalleryTabName();
+  const folderName=getGalleryFolderName();
+  let uploaded=0;
+
+  for(const file of files){
+    try{
+      const base64=await fileToBase64(file);
+      const res=await fetch(APPS_SCRIPT_URL,{
+        method:'POST',
+        headers:{'Content-Type':'text/plain'},
+        body:JSON.stringify({
+          action:'uploadPhoto',
+          pin:scorerPIN,
+          fileName:file.name,
+          mimeType:file.type,
+          data:base64,
+          folderName:folderName,
+          tabName:tabName,
+          sheetId:SHEET_ID
+        })
+      });
+      const d=await res.json();
+      if(d.ok)uploaded++;
+      else console.error('Upload failed:',d.error);
+    }catch(err){
+      console.error('Upload error:',err);
+    }
+    status.textContent='Uploaded '+uploaded+' of '+files.length+'...';
+  }
+
+  btn.classList.remove('uploading');
+  status.textContent=uploaded+' photo'+(uploaded>1?'s':'')+' uploaded!';
+  setTimeout(()=>{status.textContent=''},3000);
+  e.target.value='';
+  loadGalleryPhotos();
+}
+
+function fileToBase64(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result.split(',')[1]);
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+}
 
 // ══════════════════════════════════════════════════════════════
 // LEAGUE MODULE
@@ -2743,10 +2963,11 @@ function initModeSwitcher(){
         recordsOpen=false;
         document.querySelectorAll('.controls').forEach(el=>el.style.display='none');
         document.getElementById('scoreEntryFab').style.display='none';
-        const invAdminFab=document.querySelector('.admin-fab:not(#lgAdminFab)');if(invAdminFab)invAdminFab.style.display='none';
+        
+        document.getElementById('galleryPage').classList.remove('show');galleryOpen=false;
         document.getElementById('leaguePage').style.display='block';
         document.getElementById('lgScorerFab').style.display='';
-        document.getElementById('lgAdminFab').style.display='';
+        document.getElementById('lgAdminBtn').style.display='';
         if(countdownInterval){clearInterval(countdownInterval);countdownInterval=null}
         if(!lgYears.length)loadLeague();else renderLeague();
         startLgPolling();
@@ -2755,7 +2976,7 @@ function initModeSwitcher(){
         document.getElementById('lgChampBanner').classList.remove('show');
         document.getElementById('lgRecordsPage').style.display='none';lgRecordsOpen=false;
         document.getElementById('lgScorerFab').style.display='none';
-        document.getElementById('lgAdminFab').style.display='none';
+        document.getElementById('lgAdminBtn').style.display='none';
         document.getElementById('lgAdminOverlay').classList.remove('open');
         // Restore all invitational elements
         document.getElementById('recordsPage').style.display='none';
@@ -2822,18 +3043,16 @@ async function loadLgYear(){
     for(let i=1;i<scoresRaw.length;i++){
       const r=scoresRaw[i];if(!r[0])continue;
       const round=parseInt(r[0])||0;
-      const matchStr=(r[1]||'').trim();
-      const parts=matchStr.split(/\s*vs\s*/i);
-      const t1=(parts[0]||'').trim();const t2=(parts[1]||'').trim();
-      const course=(r[2]||'').trim();
+      const t1=(r[1]||'').trim();const t2=(r[2]||'').trim();
+      const course=(r[3]||'').trim();
       lgMatches.push({
-        round, match:matchStr, course, t1, t2,
-        t1fw:parseInt(r[3])||0, t2fw:parseInt(r[4])||0,
-        t1bw:parseInt(r[5])||0, t2bw:parseInt(r[6])||0,
-        p1f:parseInt(r[7])||0, p1b:parseInt(r[8])||0,
-        p2f:parseInt(r[9])||0, p2b:parseInt(r[10])||0,
-        p3f:parseInt(r[11])||0, p3b:parseInt(r[12])||0,
-        p4f:parseInt(r[13])||0, p4b:parseInt(r[14])||0,
+        round, match:t1&&t2?t1+' vs '+t2:'', course, t1, t2,
+        t1fw:parseInt(r[4])||0, t2fw:parseInt(r[5])||0,
+        t1bw:parseInt(r[6])||0, t2bw:parseInt(r[7])||0,
+        p1f:parseInt(r[8])||0, p1b:parseInt(r[9])||0,
+        p2f:parseInt(r[10])||0, p2b:parseInt(r[11])||0,
+        p3f:parseInt(r[12])||0, p3b:parseInt(r[13])||0,
+        p4f:parseInt(r[14])||0, p4b:parseInt(r[15])||0,
         row:i+1
       });
     }
@@ -2996,7 +3215,7 @@ function showLgRecordsPage(){
   lgRecordsOpen=true;
   document.querySelectorAll('#lgYearControls,#lgViewControls,#lgStandingsSection,#lgMatchesSection,#lgHcSection,#lgChampBanner,#lgRecordsLinkWrap').forEach(el=>el.style.display='none');
   document.getElementById('lgScorerFab').style.display='none';
-  document.getElementById('lgAdminFab').style.display='none';
+  document.getElementById('lgAdminBtn').style.display='none';
   document.getElementById('lgRecordsPage').style.display='block';
   renderLgRecordsPage();
   window.scrollTo(0,0);
@@ -3006,7 +3225,7 @@ function hideLgRecordsPage(){
   lgRecordsOpen=false;
   document.getElementById('lgRecordsPage').style.display='none';
   document.getElementById('lgScorerFab').style.display='';
-  document.getElementById('lgAdminFab').style.display='';
+  document.getElementById('lgAdminBtn').style.display='';
   document.getElementById('lgRecordsLinkWrap').style.display='';
   document.getElementById('lgViewControls').style.display='';
   document.getElementById('lgStandingsSection').style.display='';
@@ -3040,13 +3259,11 @@ async function renderLgRecordsPage(){
     if(scoresRaw&&scoresRaw.length>1){
       for(let i=1;i<scoresRaw.length;i++){
         const r=scoresRaw[i];if(!r[0])continue;
-        const round=parseInt(r[0])||0;const matchStr=(r[1]||'').trim();
-        const parts=matchStr.split(/\s*vs\s*/i);
-        const t1=(parts[0]||'').trim();const t2=(parts[1]||'').trim();
-        const course=(r[2]||'').trim();
-        matches.push({round,t1,t2,course,t1fw:parseInt(r[3])||0,t2fw:parseInt(r[4])||0,t1bw:parseInt(r[5])||0,t2bw:parseInt(r[6])||0,
-          p1f:parseInt(r[7])||0,p1b:parseInt(r[8])||0,p2f:parseInt(r[9])||0,p2b:parseInt(r[10])||0,
-          p3f:parseInt(r[11])||0,p3b:parseInt(r[12])||0,p4f:parseInt(r[13])||0,p4b:parseInt(r[14])||0});
+        const round=parseInt(r[0])||0;const t1=(r[1]||'').trim();const t2=(r[2]||'').trim();
+        const course=(r[3]||'').trim();
+        matches.push({round,t1,t2,course,t1fw:parseInt(r[4])||0,t2fw:parseInt(r[5])||0,t1bw:parseInt(r[6])||0,t2bw:parseInt(r[7])||0,
+          p1f:parseInt(r[8])||0,p1b:parseInt(r[9])||0,p2f:parseInt(r[10])||0,p2b:parseInt(r[11])||0,
+          p3f:parseInt(r[12])||0,p3b:parseInt(r[13])||0,p4f:parseInt(r[14])||0,p4b:parseInt(r[15])||0});
       }
     }
     const stats={};
@@ -3132,7 +3349,7 @@ async function renderLgRecordsPage(){
   h+=`<div class="section"><div class="section-head"><span class="section-title">Player History</span><span class="section-line"></span></div>`;
   const playerMap={};
   for(const y of lgYears){
-    const d=allLgData[y];if(!d.yearComplete)continue;
+    const d=allLgData[y];
     for(const t of d.teams){
       const playersInTeam=[
         {name:t.p1,hi:t.p1hi,isP1:true},
@@ -3140,9 +3357,10 @@ async function renderLgRecordsPage(){
       ];
       for(const pi of playersInTeam){
         if(!pi.name)continue;
-        if(!playerMap[pi.name])playerMap[pi.name]={championships:0,seasons:0,totalNtp:0,rounds:0,bestNetNtp:Infinity,bestNetGross:0,bestNetYear:'',bestGrossScore:Infinity,bestGrossNtp:0,bestGrossYear:''};
+        if(!playerMap[pi.name])playerMap[pi.name]={championships:0,seasons:0,yearsPlayed:new Set(),totalNtp:0,rounds:0,bestNetNtp:Infinity,bestNetGross:0,bestNetYear:'',bestGrossScore:Infinity,bestGrossNtp:0,bestGrossYear:''};
         const ps=playerMap[pi.name];
-        ps.seasons++;
+        ps.yearsPlayed.add(y);
+        if(d.yearComplete)ps.seasons++;
         if(d.champion&&d.champion.label===t.label)ps.championships++;
         // Per-match stats
         for(const m of d.matches){
@@ -3170,7 +3388,7 @@ async function renderLgRecordsPage(){
     for(const[name,ps] of playerList){
       const badges=[];
       if(ps.championships)badges.push(`<span class="ph-badge ph-badge-champ">${ps.championships}× Champion</span>`);
-      badges.push(`<span class="ph-badge ph-badge-tourn">${ps.seasons} Season${ps.seasons!==1?'s':''}</span>`);
+      const seasonCount=ps.yearsPlayed.size;badges.push(`<span class="ph-badge ph-badge-tourn">${seasonCount} Season${seasonCount!==1?'s':''}</span>`);
       const avgNtp=ps.rounds>0?(ps.totalNtp/ps.rounds):0;
       const avgStr=avgNtp===0?'E':(avgNtp>0?'+'+avgNtp.toFixed(1):avgNtp.toFixed(1));
       h+=`<div class="ph-item">
@@ -3192,7 +3410,7 @@ async function renderLgRecordsPage(){
   h+=`<div class="section"><div class="section-head"><span class="section-title">Course History</span><span class="section-line"></span></div>`;
   const lgCourseData={};
   for(const y of lgYears){
-    const d=allLgData[y];if(!d.yearComplete)continue;
+    const d=allLgData[y];
     for(const m of d.matches){
       if((m.t1fw+m.t2fw+m.t1bw+m.t2bw)===0)continue;
       const cName=m.course;if(!cName)continue;
@@ -3266,8 +3484,9 @@ function renderLgBadge(){
 
 // ── Main Render ──
 function renderLeague(){
-  if(lgRecordsOpen)return;
+  if(lgRecordsOpen||galleryOpen)return;
   document.getElementById('lgRecordsLinkWrap').style.display='';
+  document.getElementById('lgGalleryLinks').style.display='';
   document.getElementById('lgStandingsSection').style.display='';
   document.getElementById('lgMatchesSection').style.display='';
   renderLgYearSelector();
@@ -3354,7 +3573,7 @@ function renderLgMatches(){
     const frontHalved=9-m.t1fw-m.t2fw;const backHalved=9-m.t1bw-m.t2bw;
 
     h+=`<div class="lg-match-card">`;
-    h+=`<div class="lg-match-header"><div class="lg-match-round">Round ${m.round}</div><div class="lg-match-course">${m.course?esc(m.course):'TBD'}</div></div>`;
+    h+=`<div class="lg-match-header"><div class="lg-match-round">Round ${m.round}</div><div class="lg-match-course">${m.course?esc(m.course)+(courses[m.course]?' &nbsp;·&nbsp; Par '+courses[m.course].par+' / '+parseFloat(courses[m.course].rating).toFixed(1)+' / '+courses[m.course].slope:''):'TBD'}</div></div>`;
 
     if(hasScores){
       const t1Won=t1w>t2w;const t2Won=t2w>t1w;const tied=t1w===t2w;
@@ -3606,7 +3825,7 @@ async function saveLgConfig(){
       await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}:batchUpdate`,{method:'POST',headers:{'Authorization':`Bearer ${gAuthToken}`,'Content-Type':'application/json'},body:JSON.stringify({requests:newTabs.map(t=>({addSheet:{properties:{title:t}}}))})});
       for(const t of newTabs){
         if(t.startsWith('League Teams'))await writeAdminToSheet(t+'!A1:J1',[['Team','Player 1','Player 2','Team Name','P1 HI R1','P1 HI R2','P1 HI R3','P2 HI R1','P2 HI R2','P2 HI R3']]);
-        else if(t.startsWith('League Scores'))await writeAdminToSheet(t+'!A1:O1',[['Round','Match','Course','T1 Front Won','T2 Front Won','T1 Back Won','T2 Back Won','P1 Front','P1 Back','P2 Front','P2 Back','P3 Front','P3 Back','P4 Front','P4 Back']]);
+        else if(t.startsWith('League Scores'))await writeAdminToSheet(t+'!A1:P1',[['Round','Team 1','Team 2','Course','T1 Front Won','T2 Front Won','T1 Back Won','T2 Back Won','P1 Front','P1 Back','P2 Front','P2 Back','P3 Front','P3 Back','P4 Front','P4 Back']]);
       }
     }
   }catch(e){}
@@ -3669,19 +3888,23 @@ function renderLgAdminSchedule(c){
   for(let rn=1;rn<=maxR;rn++){
     h+=`<div style="font-weight:600;color:var(--gold);font-size:0.65rem;letter-spacing:0.1em;margin:12px 0 8px">ROUND ${rn}</div>`;
     const roundMatches=lgMatches.filter(m=>m.round===rn);
+    // Collect used teams in this round per match
+    const usedInRound=[];
+    for(const rm of roundMatches){usedInRound.push(rm.t1);usedInRound.push(rm.t2)}
     if(!roundMatches.length){
       h+=`<div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:8px">No matches — add via Save Schedule</div>`;
     }
     for(let mi=0;mi<roundMatches.length;mi++){
       const m=roundMatches[mi];
-      const teamOpts=lgTeams.map(t=>`<option value="${esc(t.label)}" ${t.label===m.t1?'selected':''}>${esc(t.name)} (${t.label})</option>`).join('');
-      const teamOpts2=lgTeams.map(t=>`<option value="${esc(t.label)}" ${t.label===m.t2?'selected':''}>${esc(t.name)} (${t.label})</option>`).join('');
+      const thisMatchTeams=[m.t1,m.t2];
+      const teamOpts=`<option value="">— Select —</option>`+lgTeams.map(t=>{const usedElsewhere=usedInRound.includes(t.label)&&!thisMatchTeams.includes(t.label);return`<option value="${esc(t.label)}" ${t.label===m.t1?'selected':''}${usedElsewhere?' disabled style="color:#555"':''}>${esc(t.name)} (${t.label})${usedElsewhere?' — in use':''}</option>`}).join('');
+      const teamOpts2=`<option value="">— Select —</option>`+lgTeams.map(t=>{const usedElsewhere=usedInRound.includes(t.label)&&!thisMatchTeams.includes(t.label);return`<option value="${esc(t.label)}" ${t.label===m.t2?'selected':''}${usedElsewhere?' disabled style="color:#555"':''}>${esc(t.name)} (${t.label})${usedElsewhere?' — in use':''}</option>`}).join('');
       const courseOpts=`<option value="">Select course</option>`+courseNames.map(cn=>`<option value="${esc(cn)}" ${cn===m.course?'selected':''}>${esc(cn)}</option>`).join('');
       h+=`<div class="lg-admin-match">
         <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;margin-bottom:8px">
-          <select class="admin-input lg-sch-t1" data-rn="${rn}" data-mi="${mi}">${teamOpts}</select>
+          <select class="admin-input lg-sch-t1" data-rn="${rn}" data-mi="${mi}" onchange="updateLgScheduleDisabled()">${teamOpts}</select>
           <div style="font-size:0.65rem;color:var(--text-muted);font-weight:600">vs</div>
-          <select class="admin-input lg-sch-t2" data-rn="${rn}" data-mi="${mi}">${teamOpts2}</select>
+          <select class="admin-input lg-sch-t2" data-rn="${rn}" data-mi="${mi}" onchange="updateLgScheduleDisabled()">${teamOpts2}</select>
         </div>
         <select class="admin-input lg-sch-course" data-rn="${rn}" data-mi="${mi}">${courseOpts}</select>
       </div>`;
@@ -3691,9 +3914,32 @@ function renderLgAdminSchedule(c){
   c.innerHTML=h;
 }
 
+
+function updateLgScheduleDisabled(){
+  const maxR=lgTotalRounds()||3;
+  for(let rn=1;rn<=maxR;rn++){
+    const t1Selects=document.querySelectorAll(`.lg-sch-t1[data-rn="${rn}"]`);
+    const t2Selects=document.querySelectorAll(`.lg-sch-t2[data-rn="${rn}"]`);
+    const used=[];
+    t1Selects.forEach(s=>{if(s.value)used.push(s.value)});
+    t2Selects.forEach(s=>{if(s.value)used.push(s.value)});
+    const allSelects=[...t1Selects,...t2Selects];
+    allSelects.forEach(sel=>{
+      sel.querySelectorAll('option').forEach(opt=>{
+        if(!opt.value)return;
+        opt.disabled=!opt.selected&&used.includes(opt.value);
+        opt.style.color=opt.disabled?'#555':'';
+        const suffix=' — in use';
+        const baseText=opt.textContent.replace(suffix,'');
+        opt.textContent=opt.disabled?baseText+suffix:baseText;
+      });
+    });
+  }
+}
+
 async function saveLgSchedule(){
   const tab='League Scores '+lgAdminYear;
-  let ok=await writeAdminToSheet(tab+'!A1:O1',[['Round','Match','Course','T1 Front Won','T2 Front Won','T1 Back Won','T2 Back Won','P1 Front','P1 Back','P2 Front','P2 Back','P3 Front','P3 Back','P4 Front','P4 Back']]);
+  let ok=await writeAdminToSheet(tab+'!A1:P1',[['Round','Team 1','Team 2','Course','T1 Front Won','T2 Front Won','T1 Back Won','T2 Back Won','P1 Front','P1 Back','P2 Front','P2 Back','P3 Front','P3 Back','P4 Front','P4 Back']]);
   const rows=[];
   const maxR=lgTotalRounds()||3;
   for(let rn=1;rn<=maxR;rn++){
@@ -3704,13 +3950,13 @@ async function saveLgSchedule(){
       const t1=t1Selects[mi].value;const t2=t2Selects[mi].value;
       const course=courseSelects[mi].value;
       const existing=lgMatches.find(m=>m.round===rn&&((m.t1===t1&&m.t2===t2)||(m.t1===t2&&m.t2===t1)));
-      rows.push([rn,t1+' vs '+t2,course,
+      rows.push([rn,t1,t2,course,
         existing?existing.t1fw:0,existing?existing.t2fw:0,existing?existing.t1bw:0,existing?existing.t2bw:0,
         existing?existing.p1f:0,existing?existing.p1b:0,existing?existing.p2f:0,existing?existing.p2b:0,
         existing?existing.p3f:0,existing?existing.p3b:0,existing?existing.p4f:0,existing?existing.p4b:0]);
     }
   }
-  if(rows.length)ok=await writeAdminToSheet(tab+'!A2:O'+(rows.length+1),rows)&&ok;
+  if(rows.length)ok=await writeAdminToSheet(tab+'!A2:P'+(rows.length+1),rows)&&ok;
   if(ok)showAdminToast('Schedule saved');
   lgLastCSV='';loadLgYear();
 }
@@ -3730,21 +3976,21 @@ function renderLgAdminScores(c){
     h+=`<div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:4px;font-weight:600">Holes Won</div>`;
     h+=`<div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 8px;font-size:0.72rem;align-items:center;margin-bottom:10px">
       <div></div><div style="text-align:center;font-size:0.58rem;color:var(--text-muted)">Front 9</div><div style="text-align:center;font-size:0.58rem;color:var(--text-muted)">Back 9</div>
-      <div style="color:var(--cream);font-size:0.68rem">${esc(t1Name)}</div>
-      <input class="scorer-input lg-sc-auto" data-row="${m.row}" data-col="D" value="${m.t1fw||''}" style="text-align:center;padding:8px;font-size:1rem" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="—" />
-      <input class="scorer-input lg-sc-auto" data-row="${m.row}" data-col="F" value="${m.t1bw||''}" style="text-align:center;padding:8px;font-size:1rem" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="—" />
-      <div style="color:var(--cream);font-size:0.68rem">${esc(t2Name)}</div>
-      <input class="scorer-input lg-sc-auto" data-row="${m.row}" data-col="E" value="${m.t2fw||''}" style="text-align:center;padding:8px;font-size:1rem" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="—" />
-      <input class="scorer-input lg-sc-auto" data-row="${m.row}" data-col="G" value="${m.t2bw||''}" style="text-align:center;padding:8px;font-size:1rem" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="—" />
+      <div><div style="color:var(--cream);font-size:0.68rem">${esc(t1Name)}</div><div style="font-size:0.58rem;color:var(--text-muted)">${t1Team?esc(t1Team.p1):''}<br>${t1Team?esc(t1Team.p2):''}</div></div>
+      <input class="scorer-input lg-sc-auto" data-row="${m.row}" data-col="E" value="${m.t1fw||''}" style="text-align:center;padding:8px;font-size:1rem" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="—" />
+      <input class="scorer-input lg-sc-auto" data-row="${m.row}" data-col="G" value="${m.t1bw||''}" style="text-align:center;padding:8px;font-size:1rem" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="—" />
+      <div><div style="color:var(--cream);font-size:0.68rem">${esc(t2Name)}</div><div style="font-size:0.58rem;color:var(--text-muted)">${t2Team?esc(t2Team.p1):''}<br>${t2Team?esc(t2Team.p2):''}</div></div>
+      <input class="scorer-input lg-sc-auto" data-row="${m.row}" data-col="F" value="${m.t2fw||''}" style="text-align:center;padding:8px;font-size:1rem" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="—" />
+      <input class="scorer-input lg-sc-auto" data-row="${m.row}" data-col="H" value="${m.t2bw||''}" style="text-align:center;padding:8px;font-size:1rem" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="—" />
     </div>`;
     h+=`<div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:4px;font-weight:600">Gross Scores (9-hole)</div>`;
     h+=`<div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 8px;font-size:0.72rem;align-items:center">
       <div></div><div style="text-align:center;font-size:0.58rem;color:var(--text-muted)">Front</div><div style="text-align:center;font-size:0.58rem;color:var(--text-muted)">Back</div>`;
     const pList=[
-      {name:t1Team?t1Team.p1:'P1',fcol:'H',bcol:'I',fv:m.p1f,bv:m.p1b},
-      {name:t1Team?t1Team.p2:'P2',fcol:'J',bcol:'K',fv:m.p2f,bv:m.p2b},
-      {name:t2Team?t2Team.p1:'P3',fcol:'L',bcol:'M',fv:m.p3f,bv:m.p3b},
-      {name:t2Team?t2Team.p2:'P4',fcol:'N',bcol:'O',fv:m.p4f,bv:m.p4b}
+      {name:t1Team?t1Team.p1:'P1',fcol:'I',bcol:'J',fv:m.p1f,bv:m.p1b},
+      {name:t1Team?t1Team.p2:'P2',fcol:'K',bcol:'L',fv:m.p2f,bv:m.p2b},
+      {name:t2Team?t2Team.p1:'P3',fcol:'M',bcol:'N',fv:m.p3f,bv:m.p3b},
+      {name:t2Team?t2Team.p2:'P4',fcol:'O',bcol:'P',fv:m.p4f,bv:m.p4b}
     ];
     for(const p of pList){
       h+=`<div style="color:var(--cream);font-size:0.68rem">${esc(p.name)}</div>
@@ -3790,12 +4036,70 @@ async function handleLgScoreInput(e){
 }
 
 // ── League Scorer Modal ──
+let lgScorerRound=0;
 function openLgScorerModal(){
   openPinModal('scorer',{title:'League Scores',sub:'Enter scorer PIN',onSuccess:function(){
-    const c=document.getElementById('lgScorerContent');
-    renderLgAdminScores(c);
-    document.getElementById('lgScorerModal').classList.add('open');document.querySelector('#lgScorerModal .modal-sheet').scrollTop=0;
+    lgScorerRound=0;
+    renderLgScorerModal();
+    document.getElementById('lgScorerModal').classList.add('open');
   }});
+}
+
+function renderLgScorerModal(){
+  const maxR=lgTotalRounds();
+  const tabsEl=document.getElementById('lgScorerRoundTabs');
+  let tabs=`<button class="scorer-rtab ${lgScorerRound===0?'active':'inactive'}" data-lgsr="0">All</button>`;
+  for(let r=1;r<=maxR;r++){tabs+=`<button class="scorer-rtab ${lgScorerRound===r?'active':'inactive'}" data-lgsr="${r}">R${r}</button>`}
+  tabsEl.innerHTML=tabs;
+  tabsEl.querySelectorAll('.scorer-rtab').forEach(btn=>{
+    btn.addEventListener('click',()=>{lgScorerRound=parseInt(btn.dataset.lgsr);renderLgScorerModal()});
+  });
+  document.getElementById('lgScorerSubtitle').textContent=lgScorerRound===0?lgName:'Round '+lgScorerRound;
+  const matchesToShow=lgScorerRound===0?lgMatches:lgMatches.filter(m=>m.round===lgScorerRound);
+  const c=document.getElementById('lgScorerContent');
+  const yr=lgCurrentYear;
+  let h='';
+  for(const m of matchesToShow){
+    const t1Name=lgTeamName(m.t1);const t2Name=lgTeamName(m.t2);
+    const t1Team=lgTeamByLabel(m.t1);const t2Team=lgTeamByLabel(m.t2);
+    h+=`<div class="scorer-player-card" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:0.62rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold)">Round ${m.round} — Match</div>
+        <div style="font-size:0.62rem;color:var(--text-muted)">${m.course||''}</div>
+      </div>`;
+    // Strokes
+    const strokeInfo=lgGetMatchStrokes(m);
+    if(strokeInfo.text){h+=`<div style="text-align:center;font-size:0.65rem;color:var(--text-muted);font-style:italic;margin-bottom:10px">${strokeInfo.text}</div>`}
+    // Holes won
+    h+=`<div style="font-size:0.58rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:6px">HOLES WON</div>`;
+    h+=`<div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 10px;align-items:center;margin-bottom:14px">`;
+    h+=`<div></div><div style="text-align:center;font-size:0.55rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted)">FRONT 9</div><div style="text-align:center;font-size:0.55rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted)">BACK 9</div>`;
+    h+=`<div><div style="color:var(--cream);font-size:0.75rem;font-weight:600">${esc(t1Name)}</div><div style="font-size:0.58rem;color:var(--text-muted)">${t1Team?esc(t1Team.p1):''}<br>${t1Team?esc(t1Team.p2):''}</div></div>`;
+    h+=`<input class="scorer-input lg-sc-auto" data-row="${m.row}" data-col="E" value="${m.t1fw||''}" style="text-align:center;font-size:1.1rem;padding:10px" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="—" />`;
+    h+=`<input class="scorer-input lg-sc-auto" data-row="${m.row}" data-col="G" value="${m.t1bw||''}" style="text-align:center;font-size:1.1rem;padding:10px" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="—" />`;
+    h+=`<div><div style="color:var(--cream);font-size:0.75rem;font-weight:600">${esc(t2Name)}</div><div style="font-size:0.58rem;color:var(--text-muted)">${t2Team?esc(t2Team.p1):''}<br>${t2Team?esc(t2Team.p2):''}</div></div>`;
+    h+=`<input class="scorer-input lg-sc-auto" data-row="${m.row}" data-col="F" value="${m.t2fw||''}" style="text-align:center;font-size:1.1rem;padding:10px" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="—" />`;
+    h+=`<input class="scorer-input lg-sc-auto" data-row="${m.row}" data-col="H" value="${m.t2bw||''}" style="text-align:center;font-size:1.1rem;padding:10px" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="—" />`;
+    h+=`</div>`;
+    // Gross scores
+    h+=`<div style="font-size:0.58rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:6px">GROSS SCORES</div>`;
+    h+=`<div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 10px;align-items:center">`;
+    h+=`<div></div><div style="text-align:center;font-size:0.55rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted)">FRONT</div><div style="text-align:center;font-size:0.55rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted)">BACK</div>`;
+    const pList=[
+      {name:t1Team?t1Team.p1:'P1',fcol:'I',bcol:'J',fv:m.p1f,bv:m.p1b},
+      {name:t1Team?t1Team.p2:'P2',fcol:'K',bcol:'L',fv:m.p2f,bv:m.p2b},
+      {name:t2Team?t2Team.p1:'P3',fcol:'M',bcol:'N',fv:m.p3f,bv:m.p3b},
+      {name:t2Team?t2Team.p2:'P4',fcol:'O',bcol:'P',fv:m.p4f,bv:m.p4b}
+    ];
+    for(const p of pList){
+      h+=`<div style="color:var(--cream);font-size:0.72rem">${esc(p.name)}</div>`;
+      h+=`<input class="scorer-input lg-sc-auto" data-row="${m.row}" data-col="${p.fcol}" value="${p.fv||''}" style="text-align:center;font-size:1.1rem;padding:10px" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="—" />`;
+      h+=`<input class="scorer-input lg-sc-auto" data-row="${m.row}" data-col="${p.bcol}" value="${p.bv||''}" style="text-align:center;font-size:1.1rem;padding:10px" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="—" />`;
+    }
+    h+=`</div></div>`;
+  }
+  c.innerHTML=h;
+  c.querySelectorAll('.lg-sc-auto').forEach(inp=>{inp.addEventListener('change',handleLgScoreInput)});
 }
 
   </script>
