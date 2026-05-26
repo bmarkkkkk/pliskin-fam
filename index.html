@@ -3233,7 +3233,7 @@ function renderLgHandicaps(){
     const members=[{name:t.p1,hi:t.p1hi},{name:t.p2,hi:t.p2hi}];
     for(const m of members){
       if(!m.name)continue;
-      let row=`<tr><td class="hc-name">${esc(m.name)}</td>`;
+      let row=`<tr><td class="hc-name" style="cursor:pointer" onclick="openLgPlayerModal('${esc(m.name)}','',0)">${esc(m.name)}</td>`;
       for(let r=0;r<maxR;r++){
         const roundMatches=lgMatches.filter(mt=>mt.round===r+1);
         const courseName=roundMatches.length?roundMatches[0].course:'';
@@ -3854,7 +3854,7 @@ function openLgPlayerModal(playerName,courseName,rIdx){
         const cls=pm.ntp<0?'good':(pm.ntp>0?'bad':'ok');
         const valCls=pm.ntp<0?'under':(pm.ntp>0?'over':'even');
         h+=`<div class="modal-perf-row"><span class="modal-perf-label">vs ${esc(pm.oppName)}</span><div class="modal-perf-bar-wrap"><div class="modal-perf-bar ${cls}" style="width:${pct}%"></div></div><span class="modal-perf-val ${valCls}">${fmtPar(pm.ntp)}</span></div>`;
-        h+=`<div class="modal-perf-row" style="margin-top:-4px;margin-bottom:2px"><span class="modal-perf-label"></span><div style="font-size:0.58rem;color:var(--text-muted)">${pm.gross} gross · ${esc(pm.course)} · Thru ${pm.thru}</div></div>`;
+        
       }
     }
   }
@@ -3863,10 +3863,10 @@ function openLgPlayerModal(playerName,courseName,rIdx){
   h+=`<div style="font-size:0.52rem;font-weight:600;letter-spacing:0.1em;color:var(--text-muted);margin:16px 0 8px">MATCH DETAILS</div>`;
   for(const pm of playerMatches){
     h+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(245,240,232,0.06)">`;
-    h+=`<div><div style="font-size:0.72rem;color:var(--cream)">vs ${esc(pm.oppName)}</div><div style="font-size:0.58rem;color:var(--text-muted)">${pm.course?esc(pm.course):''} · HI ${pm.hi.toFixed(1)} · CH ${pm.ch}</div></div>`;
+    h+=`<div><div style="font-size:0.78rem;color:var(--cream)">vs ${esc(pm.oppName)}</div><div style="font-size:0.62rem;color:var(--text-muted)">${pm.course?esc(pm.course):''} · HI ${pm.hi.toFixed(1)} · CH ${pm.ch}</div></div>`;
     if(pm.hasP){
       const ntpC=pm.ntp<0?'var(--under-par)':pm.ntp>0?'var(--over-par)':'var(--even-par)';
-      h+=`<div style="text-align:right"><div style="font-size:0.78rem;font-weight:${pm.ntp<0?'700':'500'};color:${ntpC}">${fmtPar(pm.ntp)}</div><div style="font-size:0.58rem;color:var(--text-muted)">${pm.gross} gross · Thru ${pm.thru}</div></div>`;
+      h+=`<div style="text-align:right"><div style="font-size:0.88rem;font-weight:600;color:var(--cream)">${pm.gross} gross</div><div style="font-size:0.65rem;color:${ntpC};${pm.ntp<0?'font-weight:700':''}">${fmtPar(pm.ntp)} · Thru ${pm.thru}</div></div>`;
     }else{
       h+=`<div style="font-size:0.72rem;color:var(--text-muted)">—</div>`;
     }
