@@ -3720,58 +3720,88 @@ function lgGetMatchStrokes(m){
 // ── Match Cards ──
 function renderLgMatches(){
   document.getElementById('lgMatchesTitle').textContent='Matches';
-  const matchesWithStatus=lgMatches.map(m=>{
+  const matchesWithStatus=lgMatches.map((m,mi)=>{
     const hasScores=lgMatchHasScores(m);
-    const t1w=m.t1fw+m.t1bw;const t2w=m.t2fw+m.t2bw;
-    const allPlayed=(()=>{const t1t=lgTeamByLabel(m.t1);const t2t=lgTeamByLabel(m.t2);if(!t1t||!t2t)return false;const rIdx=m.round-1;const ps=[[m.p1f,m.p1b],[m.p2f,m.p2b],[m.p3f,m.p3b],[m.p4f,m.p4b]];return ps.every(([f,b])=>f>0&&b>0)})();
+    const allPlayed=(()=>{const t1t=lgTeamByLabel(m.t1);const t2t=lgTeamByLabel(m.t2);if(!t1t||!t2t)return false;const ps=[[m.p1f,m.p1b],[m.p2f,m.p2b],[m.p3f,m.p3b],[m.p4f,m.p4b]];return ps.every(([f,b])=>f>0&&b>0)})();
     const inProgress=hasScores&&!allPlayed;
-    return{...m,hasScores,allPlayed,inProgress,t1w,t2w};
+    const t1w=m.t1fw+m.t1bw;const t2w=m.t2fw+m.t2bw;
+    return{...m,idx:mi,hasScores,allPlayed,inProgress,t1w,t2w};
   });
-  // Sort: completed first, then in-progress, then upcoming
   matchesWithStatus.sort((a,b)=>{
-    const aOrder=a.allPlayed?0:a.inProgress?1:a.hasScores?1:2;
-    const bOrder=b.allPlayed?0:b.inProgress?1:b.hasScores?1:2;
-    if(aOrder!==bOrder)return aOrder-bOrder;
-    return a.round-b.round;
+    const aO=a.allPlayed?0:a.inProgress?1:2;const bO=b.allPlayed?0:b.inProgress?1:2;
+    return aO!==bO?aO-bO:a.round-b.round;
   });
-
-  if(!matchesWithStatus.length){
-    document.getElementById('lgMatches').innerHTML='<div class="card" style="padding:20px;text-align:center;color:var(--text-muted)">No matches scheduled</div>';
-    return;
-  }
-
+  if(!matchesWithStatus.length){document.getElementById('lgMatches').innerHTML='<div class="card" style="padding:20px;text-align:center;color:var(--text-muted)">No matches scheduled</div>';return}
   let h='';
   for(const m of matchesWithStatus){
     const t1Name=lgTeamName(m.t1);const t2Name=lgTeamName(m.t2);
+    const t1Team=lgTeamByLabel(m.t1);const t2Team=lgTeamByLabel(m.t2);
     const t1Won=m.t1w>m.t2w;const t2Won=m.t2w>m.t1w;const tied=m.t1w===m.t2w;
+    const crs=courses[m.course];const rIdx=m.round-1;
     const statusLabel=m.allPlayed?'Complete':m.inProgress?'In Progress':'Upcoming';
     const statusColor=m.allPlayed?'var(--text-muted)':m.inProgress?'var(--green-300)':'var(--text-muted)';
-
-    h+=`<div class="lg-match-card" style="cursor:pointer" onclick="openLgMatchModal(${lgMatches.indexOf(m)})">`;
-    h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">`;
-    h+=`<div class="lg-match-round">Round ${m.round}</div>`;
-    h+=`<div style="font-size:0.55rem;font-weight:600;letter-spacing:0.06em;color:${statusColor}">${statusLabel}</div>`;
+    h+=`<div class="lg-match-card" style="margin-bottom:16px">`;
+    // Header
+    h+=`<div style="text-align:center;margin-bottom:12px">`;
+    h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><div style="font-size:0.55rem;font-weight:600;letter-spacing:0.06em;color:${statusColor}">${statusLabel}</div><div style="font-size:0.6rem;color:var(--text-muted)">${m.course?esc(m.course)+(crs?' · Par '+crs.par+' · '+parseFloat(crs.rating).toFixed(1)+'/'+crs.slope+(crs.tees?' · '+esc(crs.tees):''):''):'Course TBD'}</div></div>`;
     h+=`</div>`;
-
     if(m.hasScores){
-      h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center">
-        <div>
-          <div style="font-weight:600;font-size:0.82rem;color:var(--cream)">${esc(t1Name)}</div>
-          <div style="font-family:'Outfit',sans-serif;font-weight:${t1Won?'700':'500'};font-size:1.4rem;color:${t1Won?'var(--under-par)':tied?'var(--even-par)':'var(--cream)'};margin:4px 0">${m.t1w}</div>
-        </div>
-        <div>
-          <div style="font-weight:600;font-size:0.82rem;color:var(--cream)">${esc(t2Name)}</div>
-          <div style="font-family:'Outfit',sans-serif;font-weight:${t2Won?'700':'500'};font-size:1.4rem;color:${t2Won?'var(--under-par)':tied?'var(--even-par)':'var(--cream)'};margin:4px 0">${m.t2w}</div>
-        </div>
-      </div>`;
-      h+=`<div style="text-align:center;font-size:0.6rem;color:var(--text-muted)">${m.course||''}</div>`;
+      const halved=18-m.t1w-m.t2w;
+      // Score block
+      h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">`;
+      h+=`<div style="text-align:center;padding:14px 10px;border-radius:10px;${t1Won?'border:1px solid rgba(218,165,32,0.25);background:rgba(218,165,32,0.04)':'border:1px solid rgba(245,240,232,0.06);background:rgba(0,0,0,0.1)'}">`;
+      h+=`<div style="font-weight:700;font-size:0.82rem;color:var(--cream);margin-bottom:2px">${esc(t1Name)}</div>`;
+      h+=`<div style="font-size:0.58rem;color:var(--text-muted);line-height:1.4;margin-bottom:6px">${t1Team?esc(t1Team.p1)+'<br>'+esc(t1Team.p2):''}</div>`;
+      h+=`<div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1.8rem;line-height:1;color:${t1Won?'var(--under-par)':'var(--cream)'}">${m.t1w}</div>`;
+      if(t1Won){h+=`<div style="font-size:0.5rem;font-weight:600;letter-spacing:0.08em;color:var(--under-par);margin-top:4px">WINNER</div>`}
+      h+=`</div>`;
+      h+=`<div style="text-align:center;padding:14px 10px;border-radius:10px;${t2Won?'border:1px solid rgba(218,165,32,0.25);background:rgba(218,165,32,0.04)':'border:1px solid rgba(245,240,232,0.06);background:rgba(0,0,0,0.1)'}">`;
+      h+=`<div style="font-weight:700;font-size:0.82rem;color:var(--cream);margin-bottom:2px">${esc(t2Name)}</div>`;
+      h+=`<div style="font-size:0.58rem;color:var(--text-muted);line-height:1.4;margin-bottom:6px">${t2Team?esc(t2Team.p1)+'<br>'+esc(t2Team.p2):''}</div>`;
+      h+=`<div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1.8rem;line-height:1;color:${t2Won?'var(--under-par)':'var(--cream)'}">${m.t2w}</div>`;
+      if(t2Won){h+=`<div style="font-size:0.5rem;font-weight:600;letter-spacing:0.08em;color:var(--under-par);margin-top:4px">WINNER</div>`}
+      h+=`</div></div>`;
+      // Strokes
+      const strokeInfo=lgGetMatchStrokes(m);
+      if(strokeInfo.text){h+=`<div style="text-align:center;font-size:0.63rem;color:var(--text-muted);font-style:italic;margin-bottom:12px">${strokeInfo.text}</div>`}
+      // Breakdown
+      const t1fW=m.t1fw>m.t2fw;const t2fW=m.t2fw>m.t1fw;const t1bW=m.t1bw>m.t2bw;const t2bW=m.t2bw>m.t1bw;
+      const fH=9-m.t1fw-m.t2fw;const bH=9-m.t1bw-m.t2bw;
+      h+=`<div style="background:rgba(0,0,0,0.1);border-radius:8px;padding:8px 12px;margin-bottom:12px">`;
+      h+=`<div style="display:grid;grid-template-columns:1fr auto auto auto;gap:2px 14px;font-size:0.66rem;align-items:center">`;
+      h+=`<div></div><div style="font-size:0.5rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted);text-align:center">FRONT</div><div style="font-size:0.5rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted);text-align:center">BACK</div><div style="font-size:0.5rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted);text-align:center">TOTAL</div>`;
+      h+=`<div style="color:var(--cream);font-weight:600">${esc(t1Name)}</div><div style="text-align:center;color:${t1fW?'var(--under-par);font-weight:700':'var(--text-muted)'}">${m.t1fw}</div><div style="text-align:center;color:${t1bW?'var(--under-par);font-weight:700':'var(--text-muted)'}">${m.t1bw}</div><div style="text-align:center;color:${t1Won?'var(--under-par);font-weight:700':'var(--text-muted)'}">${m.t1w}</div>`;
+      h+=`<div style="color:var(--cream);font-weight:600">${esc(t2Name)}</div><div style="text-align:center;color:${t2fW?'var(--under-par);font-weight:700':'var(--text-muted)'}">${m.t2fw}</div><div style="text-align:center;color:${t2bW?'var(--under-par);font-weight:700':'var(--text-muted)'}">${m.t2bw}</div><div style="text-align:center;color:${t2Won?'var(--under-par);font-weight:700':'var(--text-muted)'}">${m.t2w}</div>`;
+      h+=`<div style="color:var(--text-muted)">Halved</div><div style="text-align:center;color:var(--text-muted)">${fH}</div><div style="text-align:center;color:var(--text-muted)">${bH}</div><div style="text-align:center;color:var(--text-muted)">${halved}</div>`;
+      h+=`</div></div>`;
+      // Player scores
+      h+=`<div style="font-size:0.52rem;font-weight:600;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:6px">INDIVIDUAL SCORES</div>`;
+      const allP=[];
+      if(t1Team){allP.push({name:t1Team.p1,hi:t1Team.p1hi[rIdx]||0,f:m.p1f,b:m.p1b,team:t1Name});allP.push({name:t1Team.p2,hi:t1Team.p2hi[rIdx]||0,f:m.p2f,b:m.p2b,team:t1Name})}
+      if(t2Team){allP.push({name:t2Team.p1,hi:t2Team.p1hi[rIdx]||0,f:m.p3f,b:m.p3b,team:t2Name});allP.push({name:t2Team.p2,hi:t2Team.p2hi[rIdx]||0,f:m.p4f,b:m.p4b,team:t2Name})}
+      h+=`<div class="lg-player-row header"><div style="text-align:left">Player</div><div class="lg-player-stat">HI</div><div class="lg-player-stat">CH</div><div class="lg-player-stat">Gross</div><div class="lg-player-stat">NTP</div><div class="lg-player-stat">Thru</div></div>`;
+      let prevTeam='';
+      for(const p of allP.sort((a,b)=>{const aN=a.f>0||a.b>0?1:0;const bN=b.f>0||b.b>0?1:0;if(aN!==bN)return bN-aN;if(!crs)return a.hi-b.hi;function calcNtp9(x){const ch=lgGetCH(x.hi,m.course);const hF=x.f>0,hB=x.b>0;if(hF&&hB)return(x.f+x.b)-ch-crs.par;if(hF)return x.f-Math.ceil(ch/2)-(crs.frontPar||Math.ceil(crs.par/2));if(hB)return x.b-Math.floor(ch/2)-(crs.backPar||Math.floor(crs.par/2));return 0}return calcNtp9(a)-calcNtp9(b)||a.hi-b.hi})){
+        const fullCH=m.course?lgGetCH(p.hi,m.course):0;
+        const hasF=p.f>0;const hasB=p.b>0;const hasP=hasF||hasB;
+        let gross=0,strokes=0,par=0,thru=0;
+        if(hasF&&hasB){gross=p.f+p.b;strokes=fullCH;par=crs?crs.par:0;thru=18}
+        else if(hasF){gross=p.f;strokes=Math.ceil(fullCH/2);par=crs?crs.frontPar||Math.ceil(crs.par/2):0;thru=9}
+        else if(hasB){gross=p.b;strokes=Math.floor(fullCH/2);par=crs?crs.backPar||Math.floor(crs.par/2):0;thru=9}
+        const net=gross-strokes;const ntp=par?(net-par):0;
+        const ntpColor=ntp<0?'var(--under-par)':ntp>0?'var(--over-par)':'var(--even-par)';
+        if(prevTeam&&prevTeam!==p.team){h+=`<div style="grid-column:1/-1;height:1px;background:rgba(245,240,232,0.06);margin:3px 0"></div>`}
+        prevTeam=p.team;
+        h+=`<div class="lg-player-row"><div class="lg-player-name">${esc(p.name)}<span style="font-size:0.55rem;color:var(--text-muted);margin-left:4px">${esc(p.team)}</span></div><div class="lg-player-stat">${p.hi.toFixed(1)}</div><div class="lg-player-stat">${fullCH}</div><div class="lg-player-stat">${hasP?gross:'—'}</div><div class="lg-player-stat" style="color:${hasP?ntpColor:'inherit'};${hasP&&ntp<0?'font-weight:700':''}">${hasP?fmtPar(ntp):'—'}</div><div class="lg-player-stat" style="color:var(--text-muted)">${hasP?thru:'—'}</div></div>`;
+      }
     }else{
-      h+=`<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;text-align:center;align-items:center">
-        <div style="font-weight:600;font-size:0.82rem;color:var(--cream)">${esc(t1Name)}</div>
-        <div style="font-size:0.6rem;color:var(--text-muted);font-weight:600">vs</div>
-        <div style="font-weight:600;font-size:0.82rem;color:var(--cream)">${esc(t2Name)}</div>
-      </div>`;
-      h+=`<div style="text-align:center;font-size:0.62rem;color:var(--text-muted);margin-top:4px">${m.course||'Course TBD'}</div>`;
+      // Upcoming
+      h+=`<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;text-align:center;align-items:center;padding:8px 0">`;
+      h+=`<div style="font-weight:600;font-size:0.85rem;color:var(--cream)">${esc(t1Name)}</div>`;
+      h+=`<div style="font-size:0.6rem;color:var(--text-muted);font-weight:600">vs</div>`;
+      h+=`<div style="font-weight:600;font-size:0.85rem;color:var(--cream)">${esc(t2Name)}</div></div>`;
+      const strokeInfo=lgGetMatchStrokes(m);
+      if(strokeInfo.text){h+=`<div style="text-align:center;font-size:0.63rem;color:var(--text-muted);font-style:italic;margin:4px 0">${strokeInfo.text}</div>`}
     }
     h+=`</div>`;
   }
@@ -3983,7 +4013,7 @@ function renderLgAdminTeams(c){
     h+=`<div style="margin-bottom:8px"><label style="font-size:0.6rem;color:var(--text-muted)">Team Name (optional)</label><input class="admin-input lg-t-name" data-ti="${ti}" value="${esc(t.name===t.p1.split(' ')[0]+'/'+t.p2.split(' ')[0]?'':t.name)}" placeholder="${t.p1?t.p1.split(' ')[0]:''}/${t.p2?t.p2.split(' ')[0]:''}" style="margin-top:2px" /></div>`;
     h+=`<div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:4px">Handicap Index per Round</div>`;
     h+=`<div style="display:grid;grid-template-columns:auto repeat(${maxR},1fr);gap:4px;font-size:0.7rem;align-items:center">`;
-    h+=`<div></div>`;for(let r=1;r<=maxR;r++){h+=`<div style="text-align:center;font-size:0.58rem;color:var(--text-muted)">R${r}</div>`}
+    h+=`<div></div>`;for(let r=0;r<maxR;r++){const matchForRound=lgMatches[r];const oppLabel=matchForRound?(matchForRound.t1===t.label?matchForRound.t2:matchForRound.t2===t.label?matchForRound.t1:''):'';const oppName=oppLabel?lgTeamName(oppLabel):'M'+(r+1);h+=`<div style="text-align:center;font-size:0.52rem;color:var(--text-muted)">${esc(oppName)}</div>`}
     h+=`<div style="color:var(--text-muted);font-size:0.65rem">${t.p1||'P1'}</div>`;for(let r=0;r<maxR;r++){h+=`<input class="admin-input lg-t-p1hi" data-ti="${ti}" data-r="${r}" value="${(t.p1hi[r]||0)||''}" style="text-align:center;padding:6px 2px;font-size:0.75rem" />`}
     h+=`<div style="color:var(--text-muted);font-size:0.65rem">${t.p2||'P2'}</div>`;for(let r=0;r<maxR;r++){h+=`<input class="admin-input lg-t-p2hi" data-ti="${ti}" data-r="${r}" value="${(t.p2hi[r]||0)||''}" style="text-align:center;padding:6px 2px;font-size:0.75rem" />`}
     h+=`</div></div>`;
@@ -4014,83 +4044,63 @@ async function saveLgTeams(){
 }
 
 function renderLgAdminSchedule(c){
-  const maxR=lgTotalRounds()||3;
-  let h=`<div class="admin-section"><div class="admin-section-title">Rounds — ${lgAdminYear}</div>
-  <div class="admin-section-sub">Set matchups and course for each round.</div>`;
-  const courseNames=Object.keys(courses);
-  for(let rn=1;rn<=maxR;rn++){
-    h+=`<div style="font-weight:600;color:var(--gold);font-size:0.65rem;letter-spacing:0.1em;margin:12px 0 8px">ROUND ${rn}</div>`;
-    const roundMatches=lgMatches.filter(m=>m.round===rn);
-    // Collect used teams in this round per match
-    const usedInRound=[];
-    for(const rm of roundMatches){usedInRound.push(rm.t1);usedInRound.push(rm.t2)}
-    if(!roundMatches.length){
-      h+=`<div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:8px">No matches — add via Save Schedule</div>`;
-    }
-    for(let mi=0;mi<roundMatches.length;mi++){
-      const m=roundMatches[mi];
-      const thisMatchTeams=[m.t1,m.t2];
-      const teamOpts=`<option value="">— Select —</option>`+lgTeams.map(t=>{const usedElsewhere=usedInRound.includes(t.label)&&!thisMatchTeams.includes(t.label);return`<option value="${esc(t.label)}" ${t.label===m.t1?'selected':''}${usedElsewhere?' disabled style="color:#555"':''}>${esc(t.name)} (${t.label})${usedElsewhere?' — in use':''}</option>`}).join('');
-      const teamOpts2=`<option value="">— Select —</option>`+lgTeams.map(t=>{const usedElsewhere=usedInRound.includes(t.label)&&!thisMatchTeams.includes(t.label);return`<option value="${esc(t.label)}" ${t.label===m.t2?'selected':''}${usedElsewhere?' disabled style="color:#555"':''}>${esc(t.name)} (${t.label})${usedElsewhere?' — in use':''}</option>`}).join('');
-      const courseOpts=`<option value="">Select course</option>`+courseNames.map(cn=>{const cInfo=courses[cn];const tees=cInfo&&cInfo.tees?' — '+cInfo.tees:'';return`<option value="${esc(cn)}" ${cn===m.course?'selected':''}>${esc(cn)}${tees}</option>`}).join('');
-      h+=`<div class="lg-admin-match">
-        <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;margin-bottom:8px">
-          <select class="admin-input lg-sch-t1" data-rn="${rn}" data-mi="${mi}" onchange="updateLgScheduleDisabled()">${teamOpts}</select>
-          <div style="font-size:0.65rem;color:var(--text-muted);font-weight:600">vs</div>
-          <select class="admin-input lg-sch-t2" data-rn="${rn}" data-mi="${mi}" onchange="updateLgScheduleDisabled()">${teamOpts2}</select>
-        </div>
-        <select class="admin-input lg-sch-course" data-rn="${rn}" data-mi="${mi}">${courseOpts}</select>
-      </div>`;
-    }
+  let h=`<div class="admin-section"><div class="admin-section-title">Matchups — ${lgAdminYear}</div>
+  <div class="admin-section-sub">Set team matchups and course for each match.</div>`;
+  const courseNames=Object.keys(courses).sort();
+  for(let mi=0;mi<lgMatches.length;mi++){
+    const m=lgMatches[mi];
+    const usedTeams=lgMatches.filter((_,i)=>i!==mi).flatMap(x=>[x.t1,x.t2]).filter(Boolean);
+    const teamOpts=`<option value="">— Select —</option>`+lgTeams.map(t=>{const used=usedTeams.includes(t.label)&&t.label!==m.t1&&t.label!==m.t2;return`<option value="${esc(t.label)}" ${t.label===m.t1?'selected':''}${used?' disabled style="color:#555"':''}>${esc(t.name)} (${t.label})${used?' — in use':''}</option>`}).join('');
+    const teamOpts2=`<option value="">— Select —</option>`+lgTeams.map(t=>{const used=usedTeams.includes(t.label)&&t.label!==m.t1&&t.label!==m.t2;return`<option value="${esc(t.label)}" ${t.label===m.t2?'selected':''}${used?' disabled style="color:#555"':''}>${esc(t.name)} (${t.label})${used?' — in use':''}</option>`}).join('');
+    const courseOpts=`<option value="">Select course</option>`+courseNames.map(cn=>{const cInfo=courses[cn];const tees=cInfo&&cInfo.tees?' — '+cInfo.tees:'';return`<option value="${esc(cn)}" ${cn===m.course?'selected':''}>${esc(cn)}${tees}</option>`}).join('');
+    h+=`<div class="lg-admin-match">
+      <div style="font-weight:600;color:var(--gold);font-size:0.62rem;letter-spacing:0.1em;margin-bottom:8px">MATCH ${mi+1}</div>
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;margin-bottom:8px">
+        <select class="admin-input lg-sch-t1" data-mi="${mi}" onchange="updateLgScheduleDisabled()">${teamOpts}</select>
+        <div style="font-size:0.65rem;color:var(--text-muted);font-weight:600">vs</div>
+        <select class="admin-input lg-sch-t2" data-mi="${mi}" onchange="updateLgScheduleDisabled()">${teamOpts2}</select>
+      </div>
+      <select class="admin-input lg-sch-course" data-mi="${mi}">${courseOpts}</select>
+    </div>`;
   }
-  h+=`<button class="admin-btn admin-btn-primary" onclick="saveLgSchedule()" style="margin-top:12px">Save Schedule</button></div>`;
+  h+=`<button class="admin-btn admin-btn-primary" onclick="saveLgSchedule()" style="margin-top:12px">Save Matchups</button></div>`;
   c.innerHTML=h;
 }
 
 
 function updateLgScheduleDisabled(){
-  const maxR=lgTotalRounds()||3;
-  for(let rn=1;rn<=maxR;rn++){
-    const t1Selects=document.querySelectorAll(`.lg-sch-t1[data-rn="${rn}"]`);
-    const t2Selects=document.querySelectorAll(`.lg-sch-t2[data-rn="${rn}"]`);
-    const used=[];
-    t1Selects.forEach(s=>{if(s.value)used.push(s.value)});
-    t2Selects.forEach(s=>{if(s.value)used.push(s.value)});
-    const allSelects=[...t1Selects,...t2Selects];
-    allSelects.forEach(sel=>{
-      sel.querySelectorAll('option').forEach(opt=>{
-        if(!opt.value)return;
-        opt.disabled=!opt.selected&&used.includes(opt.value);
-        opt.style.color=opt.disabled?'#555':'';
-        const suffix=' — in use';
-        const baseText=opt.textContent.replace(suffix,'');
-        opt.textContent=opt.disabled?baseText+suffix:baseText;
-      });
+  const t1Selects=document.querySelectorAll('.lg-sch-t1');
+  const t2Selects=document.querySelectorAll('.lg-sch-t2');
+  const allSelects=[...t1Selects,...t2Selects];
+  const used=[];
+  allSelects.forEach(s=>{if(s.value)used.push(s.value)});
+  allSelects.forEach(sel=>{
+    sel.querySelectorAll('option').forEach(opt=>{
+      if(!opt.value)return;
+      opt.disabled=!opt.selected&&used.includes(opt.value);
+      opt.style.color=opt.disabled?'#555':'';
     });
-  }
+  });
 }
 
 async function saveLgSchedule(){
   const tab='League Scores '+lgAdminYear;
   let ok=await writeAdminToSheet(tab+'!A1:P1',[['Round','Team 1','Team 2','Course','T1 Front Won','T2 Front Won','T1 Back Won','T2 Back Won','P1 Front','P1 Back','P2 Front','P2 Back','P3 Front','P3 Back','P4 Front','P4 Back']]);
   const rows=[];
-  const maxR=lgTotalRounds()||3;
-  for(let rn=1;rn<=maxR;rn++){
-    const t1Selects=document.querySelectorAll(`.lg-sch-t1[data-rn="${rn}"]`);
-    const t2Selects=document.querySelectorAll(`.lg-sch-t2[data-rn="${rn}"]`);
-    const courseSelects=document.querySelectorAll(`.lg-sch-course[data-rn="${rn}"]`);
-    for(let mi=0;mi<t1Selects.length;mi++){
-      const t1=t1Selects[mi].value;const t2=t2Selects[mi].value;
-      const course=courseSelects[mi].value;
-      const existing=lgMatches.find(m=>m.round===rn&&((m.t1===t1&&m.t2===t2)||(m.t1===t2&&m.t2===t1)));
-      rows.push([rn,t1,t2,course,
-        existing?existing.t1fw:0,existing?existing.t2fw:0,existing?existing.t1bw:0,existing?existing.t2bw:0,
-        existing?existing.p1f:0,existing?existing.p1b:0,existing?existing.p2f:0,existing?existing.p2b:0,
-        existing?existing.p3f:0,existing?existing.p3b:0,existing?existing.p4f:0,existing?existing.p4b:0]);
-    }
+  const t1Selects=document.querySelectorAll('.lg-sch-t1');
+  const t2Selects=document.querySelectorAll('.lg-sch-t2');
+  const courseSelects=document.querySelectorAll('.lg-sch-course');
+  for(let mi=0;mi<t1Selects.length;mi++){
+    const t1=t1Selects[mi].value;const t2=t2Selects[mi].value;
+    const course=courseSelects[mi].value;
+    const existing=lgMatches[mi];
+    rows.push([mi+1,t1,t2,course,
+      existing?existing.t1fw:0,existing?existing.t2fw:0,existing?existing.t1bw:0,existing?existing.t2bw:0,
+      existing?existing.p1f:0,existing?existing.p1b:0,existing?existing.p2f:0,existing?existing.p2b:0,
+      existing?existing.p3f:0,existing?existing.p3b:0,existing?existing.p4f:0,existing?existing.p4b:0]);
   }
   if(rows.length)ok=await writeAdminToSheet(tab+'!A2:P'+(rows.length+1),rows)&&ok;
-  if(ok)showAdminToast('Schedule saved');
+  if(ok)showAdminToast('Matchups saved');
   lgLastCSV='';loadLgYear();
 }
 
@@ -4172,7 +4182,6 @@ async function handleLgScoreInput(e){
 let lgScorerRound=0;
 function openLgScorerModal(){
   openPinModal('scorer',{title:'League Scores',sub:'Enter scorer PIN',onSuccess:function(){
-    lgScorerRound=0;
     stopLgPolling();
     renderLgScorerModal();
     document.getElementById('lgScorerModal').classList.add('open');
@@ -4180,16 +4189,9 @@ function openLgScorerModal(){
 }
 
 function renderLgScorerModal(){
-  const maxR=lgTotalRounds();
-  const tabsEl=document.getElementById('lgScorerRoundTabs');
-  let tabs=`<button class="scorer-rtab ${lgScorerRound===0?'active':'inactive'}" data-lgsr="0">All</button>`;
-  for(let r=1;r<=maxR;r++){tabs+=`<button class="scorer-rtab ${lgScorerRound===r?'active':'inactive'}" data-lgsr="${r}">R${r}</button>`}
-  tabsEl.innerHTML=tabs;
-  tabsEl.querySelectorAll('.scorer-rtab').forEach(btn=>{
-    btn.addEventListener('click',()=>{lgScorerRound=parseInt(btn.dataset.lgsr);renderLgScorerModal()});
-  });
-  document.getElementById('lgScorerSubtitle').textContent=lgScorerRound===0?lgName:'Round '+lgScorerRound;
-  const matchesToShow=lgScorerRound===0?lgMatches:lgMatches.filter(m=>m.round===lgScorerRound);
+  document.getElementById('lgScorerRoundTabs').innerHTML='';
+  document.getElementById('lgScorerSubtitle').textContent=lgName;
+  const matchesToShow=lgMatches;
   const c=document.getElementById('lgScorerContent');
   const yr=lgCurrentYear;
   let h='';
