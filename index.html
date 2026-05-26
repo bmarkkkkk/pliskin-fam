@@ -3742,13 +3742,13 @@ function renderLgMatches(){
       h+=`<div style="font-weight:700;font-size:0.82rem;color:var(--cream);margin-bottom:2px">${esc(t1Name)}</div>`;
       h+=`<div style="font-size:0.58rem;color:var(--text-muted);line-height:1.4;margin-bottom:6px">${t1Team?esc(t1Team.p1)+'<br>'+esc(t1Team.p2):''}</div>`;
       h+=`<div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1.8rem;line-height:1;color:${t1Won?'var(--under-par)':'var(--cream)'}">${m.t1w}</div>`;
-      if(t1Won){h+=`<div style="font-size:0.5rem;font-weight:600;letter-spacing:0.08em;color:var(--under-par);margin-top:4px">WINNER</div>`}
+      if(t1Won&&m.allPlayed){h+=`<div style="font-size:0.5rem;font-weight:600;letter-spacing:0.08em;color:var(--under-par);margin-top:4px">WINNER</div>`}
       h+=`</div>`;
-      h+=`<div style="text-align:center;padding:14px 10px;border-radius:10px;${t2Won?'border:1px solid rgba(218,165,32,0.25);background:rgba(218,165,32,0.04)':'border:1px solid rgba(245,240,232,0.06);background:rgba(0,0,0,0.1)'}">`;
+      h+=`<div style="text-align:center;padding:14px 10px;border-radius:10px;${t2Won&&m.allPlayed?'border:1px solid rgba(218,165,32,0.25);background:rgba(218,165,32,0.04)':'border:1px solid rgba(245,240,232,0.06);background:rgba(0,0,0,0.1)'}">`;
       h+=`<div style="font-weight:700;font-size:0.82rem;color:var(--cream);margin-bottom:2px">${esc(t2Name)}</div>`;
       h+=`<div style="font-size:0.58rem;color:var(--text-muted);line-height:1.4;margin-bottom:6px">${t2Team?esc(t2Team.p1)+'<br>'+esc(t2Team.p2):''}</div>`;
       h+=`<div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1.8rem;line-height:1;color:${t2Won?'var(--under-par)':'var(--cream)'}">${m.t2w}</div>`;
-      if(t2Won){h+=`<div style="font-size:0.5rem;font-weight:600;letter-spacing:0.08em;color:var(--under-par);margin-top:4px">WINNER</div>`}
+      if(t2Won&&m.allPlayed){h+=`<div style="font-size:0.5rem;font-weight:600;letter-spacing:0.08em;color:var(--under-par);margin-top:4px">WINNER</div>`}
       h+=`</div></div>`;
       // Strokes
       const strokeInfo=lgGetMatchStrokes(m);
@@ -3866,7 +3866,7 @@ function openLgPlayerModal(playerName,courseName,rIdx){
     h+=`<div><div style="font-size:0.78rem;color:var(--cream)">vs ${esc(pm.oppName)}</div><div style="font-size:0.62rem;color:var(--text-muted)">${pm.course?esc(pm.course):''} · HI ${pm.hi.toFixed(1)} · CH ${pm.ch}</div></div>`;
     if(pm.hasP){
       const ntpC=pm.ntp<0?'var(--under-par)':pm.ntp>0?'var(--over-par)':'var(--even-par)';
-      h+=`<div style="text-align:right"><div style="font-size:0.88rem;font-weight:600;color:var(--cream)">${pm.gross} gross</div><div style="font-size:0.65rem;color:${ntpC};${pm.ntp<0?'font-weight:700':''}">${fmtPar(pm.ntp)} · Thru ${pm.thru}</div></div>`;
+      h+=`<div style="text-align:right"><div style="font-size:0.88rem;font-weight:600;color:var(--cream)">${pm.gross}</div></div>`;
     }else{
       h+=`<div style="font-size:0.72rem;color:var(--text-muted)">—</div>`;
     }
@@ -3880,9 +3880,8 @@ function openLgPlayerModal(playerName,courseName,rIdx){
 
 function openLgTeamModal(label){
   const team=lgTeamByLabel(label);if(!team)return;
-  const teamMatches=lgMatches.filter(m=>m.t1===label||m.t2===label).sort((a,b)=>{const aH=lgMatchHasScores(a);const bH=lgMatchHasScores(b);const aComplete=aH&&[[a.p1f,a.p1b],[a.p2f,a.p2b],[a.p3f,a.p3b],[a.p4f,a.p4b]].every(([f,bb])=>f>0&&bb>0);const bComplete=bH&&[[b.p1f,b.p1b],[b.p2f,b.p2b],[b.p3f,b.p3b],[b.p4f,b.p4b]].every(([f,bb])=>f>0&&bb>0);const aO=aComplete?0:aH?1:2;const bO=bComplete?0:bH?1:2;return aO-bO});
+  const teamMatches=lgMatches.filter(m=>m.t1===label||m.t2===label).sort((a,b)=>{const aH=lgMatchHasScores(a);const bH=lgMatchHasScores(b);const aC=aH&&[[a.p1f,a.p1b],[a.p2f,a.p2b],[a.p3f,a.p3b],[a.p4f,a.p4b]].every(([f,bb])=>f>0&&bb>0);const bC=bH&&[[b.p1f,b.p1b],[b.p2f,b.p2b],[b.p3f,b.p3b],[b.p4f,b.p4b]].every(([f,bb])=>f>0&&bb>0);return(aC?0:aH?1:2)-(bC?0:bH?1:2)});
   const standings=lgCalcStandings();const teamStats=standings.find(s=>s.label===label);
-  const rank=standings.findIndex(s=>s.label===label)+1;
 
   let h=`<div style="text-align:center;margin-bottom:16px">
     <div style="font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.4rem;color:var(--cream)">${esc(team.name)}</div>
@@ -3896,47 +3895,65 @@ function openLgTeamModal(label){
     const draws=record.length-wins-losses;
     const recordStr=wins+'-'+losses+(draws>0?'-'+draws:'');
     h+=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px">
-      <div style="text-align:center"><div style="font-size:0.58rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted)">Record</div><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;color:var(--cream);margin-top:2px">${recordStr}</div></div>
-      <div style="text-align:center"><div style="font-size:0.58rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted)">Holes Won</div><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;color:var(--under-par);margin-top:2px">${teamStats.won}</div></div>
-      <div style="text-align:center"><div style="font-size:0.58rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted)">Holes Lost</div><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;color:var(--over-par);margin-top:2px">${teamStats.lost}</div></div>
-      <div style="text-align:center"><div style="font-size:0.58rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted)">Halved</div><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;color:var(--even-par);margin-top:2px">${teamStats.halved}</div></div>
+      <div style="text-align:center"><div style="font-size:0.55rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted)">Record</div><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;color:var(--cream);margin-top:2px">${recordStr}</div></div>
+      <div style="text-align:center"><div style="font-size:0.55rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted)">Holes Won</div><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;color:var(--under-par);margin-top:2px">${teamStats.won}</div></div>
+      <div style="text-align:center"><div style="font-size:0.55rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted)">Holes Lost</div><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;color:var(--over-par);margin-top:2px">${teamStats.lost}</div></div>
+      <div style="text-align:center"><div style="font-size:0.55rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted)">Halved</div><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;color:var(--even-par);margin-top:2px">${teamStats.halved}</div></div>
     </div>`;
   }
 
   for(const m of teamMatches){
     const isT1=m.t1===label;
-    const oppLabel=isT1?m.t2:m.t1;const oppName=lgTeamName(oppLabel);
+    const oppLabel=isT1?m.t2:m.t1;const oppName=lgTeamName(oppLabel);const oppTeam=lgTeamByLabel(oppLabel);
     const myW=isT1?(m.t1fw+m.t1bw):(m.t2fw+m.t2bw);
     const oppW=isT1?(m.t2fw+m.t2bw):(m.t1fw+m.t1bw);
-    const myFW=isT1?m.t1fw:m.t2fw;const myBW=isT1?m.t1bw:m.t2bw;
-    const oppFW=isT1?m.t2fw:m.t1fw;const oppBW=isT1?m.t2bw:m.t1bw;
     const hasScores=lgMatchHasScores(m);
-    const won=myW>oppW;const lost=myW<oppW;const drew=myW===oppW;
-    const resultText=hasScores?(won?'Won':lost?'Lost':'Draw'):'Upcoming';
-    const resultColor=won?'var(--under-par)':lost?'var(--over-par)':'var(--even-par)';
-    const borderColor=won?'rgba(218,165,32,0.3)':lost?'rgba(245,240,208,0.15)':'rgba(107,179,217,0.2)';
+    const won=myW>oppW;const lost=myW<oppW;const tied=myW===oppW;
+    const crs=courses[m.course];const rIdx=m.round-1;
+    const allPlayed=hasScores&&[[m.p1f,m.p1b],[m.p2f,m.p2b],[m.p3f,m.p3b],[m.p4f,m.p4b]].every(([f,b])=>f>0&&b>0);
+    const statusLabel=allPlayed?'Complete':hasScores?'In Progress':'Upcoming';
+    const statusColor=allPlayed?'var(--text-muted)':hasScores?'var(--green-300)':'var(--text-muted)';
 
-    h+=`<div style="background:var(--surface-1);border:1px solid ${borderColor};border-radius:var(--radius);padding:14px;margin-bottom:10px">`;
-    // Header row
-    h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <div><div style="font-size:0.58rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold)">Round ${m.round}</div>
-      <div style="font-size:0.72rem;color:var(--cream);margin-top:2px">vs ${esc(oppName)}</div>${m.course?`<div style="font-size:0.62rem;color:var(--text-muted);margin-top:1px">${esc(m.course)}</div>`:''}</div>
-      <div style="text-align:right"><div style="font-weight:700;font-size:1.1rem;color:${resultColor}">${hasScores?myW+' — '+oppW:''}</div>
-      <div style="font-size:0.6rem;color:${resultColor}">${resultText}</div></div>
-    </div>`;
+    h+=`<div style="background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px">`;
+    // Header
+    h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">`;
+    h+=`<div style="font-size:0.55rem;font-weight:600;letter-spacing:0.06em;color:${statusColor}">${statusLabel}</div>`;
+    h+=`<div style="font-size:0.58rem;color:var(--text-muted)">${m.course?esc(m.course)+(crs?' · Par '+crs.par:''):'Course TBD'}</div>`;
+    h+=`</div>`;
 
     if(hasScores){
-      const modalStrokes=lgGetMatchStrokes(m);
-      if(modalStrokes.text){h+=`<div style="text-align:center;font-size:0.65rem;color:var(--text-muted);font-style:italic;margin-bottom:8px">${modalStrokes.text}</div>`}
-      // Front/back breakdown
-      h+=`<div style="display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:2px 10px;font-size:0.68rem;margin-bottom:10px;padding:8px;background:rgba(0,0,0,0.15);border-radius:6px">`;
-      h+=`<div></div><div style="text-align:center;font-size:0.55rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted)">FRONT</div><div style="text-align:center;font-size:0.55rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted)">BACK</div><div style="text-align:center;font-size:0.55rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted)">TOTAL</div>`;
-      h+=`<div style="color:var(--cream);font-weight:600">${esc(team.name)}</div><div style="text-align:center;color:${myFW>oppFW?'var(--under-par);font-weight:700':'var(--text-muted)'}">${myFW}</div><div style="text-align:center;color:${myBW>oppBW?'var(--under-par);font-weight:700':'var(--text-muted)'}">${myBW}</div><div style="text-align:center;color:${won?'var(--under-par);font-weight:700':'var(--text-muted)'}">${myW}</div>`;
-      h+=`<div style="color:var(--text-muted)">${esc(oppName)}</div><div style="text-align:center;color:${oppFW>myFW?'var(--under-par);font-weight:700':'var(--text-muted)'}">${oppFW}</div><div style="text-align:center;color:${oppBW>myBW?'var(--under-par);font-weight:700':'var(--text-muted)'}">${oppBW}</div><div style="text-align:center;color:${lost?'var(--under-par);font-weight:700':'var(--text-muted)'}">${oppW}</div>`;
+      const myFW=isT1?m.t1fw:m.t2fw;const myBW=isT1?m.t1bw:m.t2bw;
+      const oppFW=isT1?m.t2fw:m.t1fw;const oppBW=isT1?m.t2bw:m.t1bw;
+      // Score block - same as static display
+      h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px">`;
+      h+=`<div style="text-align:center;padding:12px 8px;border-radius:10px;${won?'border:1px solid rgba(218,165,32,0.25);background:rgba(218,165,32,0.04)':'border:1px solid rgba(245,240,232,0.06);background:rgba(0,0,0,0.1)'}">`;
+      h+=`<div style="font-weight:700;font-size:0.8rem;color:var(--cream)">${esc(team.name)}</div>`;
+      h+=`<div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1.6rem;line-height:1;color:${won?'var(--under-par)':'var(--cream)'};margin:6px 0">${myW}</div>`;
+      if(won&&allPlayed){h+=`<div style="font-size:0.48rem;font-weight:600;letter-spacing:0.08em;color:var(--under-par)">WINNER</div>`}
       h+=`</div>`;
+      h+=`<div style="text-align:center;padding:12px 8px;border-radius:10px;${lost&&allPlayed?'border:1px solid rgba(218,165,32,0.25);background:rgba(218,165,32,0.04)':'border:1px solid rgba(245,240,232,0.06);background:rgba(0,0,0,0.1)'}">`;
+      h+=`<div style="font-weight:700;font-size:0.8rem;color:var(--cream)">${esc(oppName)}</div>`;
+      h+=`<div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1.6rem;line-height:1;color:${lost?'var(--under-par)':'var(--cream)'};margin:6px 0">${oppW}</div>`;
+      if(lost&&allPlayed){h+=`<div style="font-size:0.48rem;font-weight:600;letter-spacing:0.08em;color:var(--under-par)">WINNER</div>`}
+      h+=`</div></div>`;
+
+      // Strokes
+      const strokeInfo=lgGetMatchStrokes(m);
+      if(strokeInfo.text){h+=`<div style="text-align:center;font-size:0.68rem;color:var(--text-muted);font-style:italic;margin-bottom:10px">${strokeInfo.text}</div>`}
+
+      // Breakdown
+      const myFWon=myFW>oppFW;const oppFWon=oppFW>myFW;const myBWon=myBW>oppBW;const oppBWon=oppBW>myBW;
+      const fH=9-myFW-oppFW;const bH=9-myBW-oppBW;
+      h+=`<div style="background:rgba(0,0,0,0.1);border-radius:8px;padding:8px 12px;margin-bottom:10px">`;
+      h+=`<div style="display:grid;grid-template-columns:1fr auto auto auto;gap:2px 14px;font-size:0.7rem;align-items:center">`;
+      h+=`<div></div><div style="font-size:0.5rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted);text-align:center">FRONT</div><div style="font-size:0.5rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted);text-align:center">BACK</div><div style="font-size:0.5rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted);text-align:center">TOTAL</div>`;
+      h+=`<div style="color:var(--cream);font-weight:600">${esc(team.name)}</div><div style="text-align:center;color:${myFWon?'var(--under-par);font-weight:700':'var(--text-muted)'}">${myFW}</div><div style="text-align:center;color:${myBWon?'var(--under-par);font-weight:700':'var(--text-muted)'}">${myBW}</div><div style="text-align:center;color:${won?'var(--under-par);font-weight:700':'var(--text-muted)'}">${myW}</div>`;
+      h+=`<div style="color:var(--cream);font-weight:600">${esc(oppName)}</div><div style="text-align:center;color:${oppFWon?'var(--under-par);font-weight:700':'var(--text-muted)'}">${oppFW}</div><div style="text-align:center;color:${oppBWon?'var(--under-par);font-weight:700':'var(--text-muted)'}">${oppBW}</div><div style="text-align:center;color:${lost?'var(--under-par);font-weight:700':'var(--text-muted)'}">${oppW}</div>`;
+      h+=`<div style="color:var(--text-muted)">Halved</div><div style="text-align:center;color:var(--text-muted)">${fH}</div><div style="text-align:center;color:var(--text-muted)">${bH}</div><div style="text-align:center;color:var(--text-muted)">${fH+bH}</div>`;
+      h+=`</div></div>`;
 
       // Player scores
-      const rIdx=m.round-1;
+      h+=`<div style="font-size:0.5rem;font-weight:600;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:6px">INDIVIDUAL SCORES</div>`;
       const myPlayers=isT1?[
         {name:team.p1,hi:team.p1hi[rIdx],f:m.p1f,b:m.p1b},
         {name:team.p2,hi:team.p2hi[rIdx],f:m.p2f,b:m.p2b}
@@ -3944,29 +3961,43 @@ function openLgTeamModal(label){
         {name:team.p1,hi:team.p1hi[rIdx],f:m.p3f,b:m.p3b},
         {name:team.p2,hi:team.p2hi[rIdx],f:m.p4f,b:m.p4b}
       ];
-      for(const p of myPlayers){
-        const ch=m.course?lgGetCH(p.hi||0,m.course):0;
-        const gross=p.f+p.b;const net=gross-ch;
-        const crs2=courses[m.course];const ntp2=crs2?(net-crs2.par):0;
-        const ntpC=ntp2<0?'var(--under-par)':ntp2>0?'var(--over-par)':'var(--even-par)';
-        const hasP=p.f>0||p.b>0;
-        h+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:0.72rem">
-          <div style="color:var(--cream);font-weight:600">${esc(p.name)}</div>
-          <div style="display:flex;gap:12px;align-items:center">
-            <span style="color:var(--text-muted);font-size:0.62rem">CH ${ch}</span>
-            <span style="color:var(--text-secondary)">${hasP?gross+' gross':''}</span>
-            <span style="color:${hasP?ntpC:'var(--text-muted)'};${hasP&&ntp2<0?'font-weight:700':''}">${hasP?fmtPar(ntp2):'—'}</span>
-          </div>
-        </div>`;
+      const oppPlayers=isT1?[
+        {name:oppTeam?oppTeam.p1:'',hi:oppTeam?oppTeam.p1hi[rIdx]:0,f:m.p3f,b:m.p3b},
+        {name:oppTeam?oppTeam.p2:'',hi:oppTeam?oppTeam.p2hi[rIdx]:0,f:m.p4f,b:m.p4b}
+      ]:[
+        {name:oppTeam?oppTeam.p1:'',hi:oppTeam?oppTeam.p1hi[rIdx]:0,f:m.p1f,b:m.p1b},
+        {name:oppTeam?oppTeam.p2:'',hi:oppTeam?oppTeam.p2hi[rIdx]:0,f:m.p2f,b:m.p2b}
+      ];
+      const allP=[...myPlayers.map(p=>({...p,team:team.name})),...oppPlayers.map(p=>({...p,team:oppName}))];
+      h+=`<div class="lg-player-row header"><div style="text-align:left">Player</div><div class="lg-player-stat">HI</div><div class="lg-player-stat">CH</div><div class="lg-player-stat">Gross</div><div class="lg-player-stat">NTP</div><div class="lg-player-stat">Thru</div></div>`;
+      let prevT='';
+      for(const p of allP){
+        const fullCH=m.course?lgGetCH(p.hi||0,m.course):0;
+        const hasF=p.f>0;const hasB=p.b>0;const hasP=hasF||hasB;
+        let gross=0,strokes=0,par=0,thru=0;
+        if(hasF&&hasB){gross=p.f+p.b;strokes=fullCH;par=crs?crs.par:0;thru=18}
+        else if(hasF){gross=p.f;strokes=Math.ceil(fullCH/2);par=crs?crs.frontPar||Math.ceil(crs.par/2):0;thru=9}
+        else if(hasB){gross=p.b;strokes=Math.floor(fullCH/2);par=crs?crs.backPar||Math.floor(crs.par/2):0;thru=9}
+        const net=gross-strokes;const ntp=par?(net-par):0;
+        const ntpColor=ntp<0?'var(--under-par)':ntp>0?'var(--over-par)':'var(--even-par)';
+        if(prevT&&prevT!==p.team){h+=`<div style="grid-column:1/-1;height:1px;background:rgba(245,240,232,0.06);margin:3px 0"></div>`}
+        prevT=p.team;
+        h+=`<div class="lg-player-row"><div class="lg-player-name" style="cursor:pointer" onclick="event.stopPropagation();openLgPlayerModal('${esc(p.name)}','${esc(m.course)}',${rIdx})">${esc(p.name)}<span style="font-size:0.55rem;color:var(--text-muted);margin-left:4px">${esc(p.team)}</span></div><div class="lg-player-stat">${(p.hi||0).toFixed(1)}</div><div class="lg-player-stat">${fullCH}</div><div class="lg-player-stat">${hasP?gross:'—'}</div><div class="lg-player-stat" style="color:${hasP?ntpColor:'inherit'};${hasP&&ntp<0?'font-weight:700':''}">${hasP?fmtPar(ntp):'—'}</div><div class="lg-player-stat" style="color:var(--text-muted)">${hasP?thru:'—'}</div></div>`;
       }
     }else{
-      h+=`<div style="text-align:center;padding:4px 0;font-size:0.72rem;color:var(--text-muted)">${m.course?esc(m.course):'Course TBD'}</div>`;
+      h+=`<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;text-align:center;align-items:center;padding:8px 0">`;
+      h+=`<div style="font-weight:600;font-size:0.82rem;color:var(--cream)">${esc(team.name)}</div>`;
+      h+=`<div style="font-size:0.6rem;color:var(--text-muted);font-weight:600">vs</div>`;
+      h+=`<div style="font-weight:600;font-size:0.82rem;color:var(--cream)">${esc(oppName)}</div></div>`;
+      const strokeInfo=lgGetMatchStrokes(m);
+      if(strokeInfo.text){h+=`<div style="text-align:center;font-size:0.68rem;color:var(--text-muted);font-style:italic;margin:4px 0">${strokeInfo.text}</div>`}
     }
     h+=`</div>`;
   }
 
   document.getElementById('lgTeamModalContent').innerHTML=h;
-  document.getElementById('lgTeamModal').classList.add('open');document.querySelector('#lgTeamModal .modal-sheet').scrollTop=0;
+  document.getElementById('lgTeamModal').classList.add('open');
+  document.querySelector('#lgTeamModal .modal-sheet').scrollTop=0;
 }
 
 // ── League Admin ──
