@@ -2221,7 +2221,7 @@ async function checkLeagueExists(){try{const r=await fetchTab('League Config');i
       const lastYr=lgYearsTemp[lgYearsTemp.length-1];
       const lgScores=await fetchTab('League Scores '+lastYr);
       if(lgScores&&lgScores.length>1){
-        const hasIncomplete=lgScores.some((row,i)=>{if(i===0)return false;const t1fw=parseInt(row[4])||0;const t2fw=parseInt(row[5])||0;return(t1fw+t2fw)===0});
+        const hasIncomplete=lgScores.some((row,i)=>{if(i===0)return false;const t1=String(row[1]||'').trim();const t2=String(row[2]||'').trim();if(!t1||!t2)return false;const t1fw=parseInt(row[4])||0;const t2fw=parseInt(row[5])||0;return(t1fw+t2fw)===0});
         if(hasIncomplete){document.querySelector('.mode-btn[data-mode="league"]').click()}
       }
     }
@@ -3763,12 +3763,12 @@ function renderLgMatches(){
       h+=`</div></div>`;
       // Strokes
       const strokeInfo=lgGetMatchStrokes(m);
-      if(strokeInfo.text){h+=`<div style="text-align:center;font-size:0.63rem;color:var(--text-muted);font-style:italic;margin-bottom:12px">${strokeInfo.text}</div>`}
+      if(strokeInfo.text){h+=`<div style="text-align:center;font-size:0.7rem;color:var(--text-muted);font-style:italic;margin-bottom:12px">${strokeInfo.text}</div>`}
       // Breakdown
       const t1fW=m.t1fw>m.t2fw;const t2fW=m.t2fw>m.t1fw;const t1bW=m.t1bw>m.t2bw;const t2bW=m.t2bw>m.t1bw;
       const fH=9-m.t1fw-m.t2fw;const bH=9-m.t1bw-m.t2bw;
       h+=`<div style="background:rgba(0,0,0,0.1);border-radius:8px;padding:8px 12px;margin-bottom:12px">`;
-      h+=`<div style="display:grid;grid-template-columns:1fr auto auto auto;gap:2px 14px;font-size:0.66rem;align-items:center">`;
+      h+=`<div style="display:grid;grid-template-columns:1fr auto auto auto;gap:2px 14px;font-size:0.72rem;align-items:center">`;
       h+=`<div></div><div style="font-size:0.5rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted);text-align:center">FRONT</div><div style="font-size:0.5rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted);text-align:center">BACK</div><div style="font-size:0.5rem;font-weight:600;letter-spacing:0.06em;color:var(--text-muted);text-align:center">TOTAL</div>`;
       h+=`<div style="color:var(--cream);font-weight:600">${esc(t1Name)}</div><div style="text-align:center;color:${t1fW?'var(--under-par);font-weight:700':'var(--text-muted)'}">${m.t1fw}</div><div style="text-align:center;color:${t1bW?'var(--under-par);font-weight:700':'var(--text-muted)'}">${m.t1bw}</div><div style="text-align:center;color:${t1Won?'var(--under-par);font-weight:700':'var(--text-muted)'}">${m.t1w}</div>`;
       h+=`<div style="color:var(--cream);font-weight:600">${esc(t2Name)}</div><div style="text-align:center;color:${t2fW?'var(--under-par);font-weight:700':'var(--text-muted)'}">${m.t2fw}</div><div style="text-align:center;color:${t2bW?'var(--under-par);font-weight:700':'var(--text-muted)'}">${m.t2bw}</div><div style="text-align:center;color:${t2Won?'var(--under-par);font-weight:700':'var(--text-muted)'}">${m.t2w}</div>`;
@@ -3792,7 +3792,7 @@ function renderLgMatches(){
         const ntpColor=ntp<0?'var(--under-par)':ntp>0?'var(--over-par)':'var(--even-par)';
         if(prevTeam&&prevTeam!==p.team){h+=`<div style="grid-column:1/-1;height:1px;background:rgba(245,240,232,0.06);margin:3px 0"></div>`}
         prevTeam=p.team;
-        h+=`<div class="lg-player-row"><div class="lg-player-name">${esc(p.name)}<span style="font-size:0.55rem;color:var(--text-muted);margin-left:4px">${esc(p.team)}</span></div><div class="lg-player-stat">${p.hi.toFixed(1)}</div><div class="lg-player-stat">${fullCH}</div><div class="lg-player-stat">${hasP?gross:'—'}</div><div class="lg-player-stat" style="color:${hasP?ntpColor:'inherit'};${hasP&&ntp<0?'font-weight:700':''}">${hasP?fmtPar(ntp):'—'}</div><div class="lg-player-stat" style="color:var(--text-muted)">${hasP?thru:'—'}</div></div>`;
+        h+=`<div class="lg-player-row"><div class="lg-player-name" style="cursor:pointer" onclick="openLgPlayerModal('${esc(p.name)}','${esc(m.course)}',${rIdx})">${esc(p.name)}<span style="font-size:0.55rem;color:var(--text-muted);margin-left:4px">${esc(p.team)}</span></div><div class="lg-player-stat">${p.hi.toFixed(1)}</div><div class="lg-player-stat">${fullCH}</div><div class="lg-player-stat">${hasP?gross:'—'}</div><div class="lg-player-stat" style="color:${hasP?ntpColor:'inherit'};${hasP&&ntp<0?'font-weight:700':''}">${hasP?fmtPar(ntp):'—'}</div><div class="lg-player-stat" style="color:var(--text-muted)">${hasP?thru:'—'}</div></div>`;
       }
     }else{
       // Upcoming
@@ -3801,7 +3801,7 @@ function renderLgMatches(){
       h+=`<div style="font-size:0.6rem;color:var(--text-muted);font-weight:600">vs</div>`;
       h+=`<div style="font-weight:600;font-size:0.85rem;color:var(--cream)">${esc(t2Name)}</div></div>`;
       const strokeInfo=lgGetMatchStrokes(m);
-      if(strokeInfo.text){h+=`<div style="text-align:center;font-size:0.63rem;color:var(--text-muted);font-style:italic;margin:4px 0">${strokeInfo.text}</div>`}
+      if(strokeInfo.text){h+=`<div style="text-align:center;font-size:0.7rem;color:var(--text-muted);font-style:italic;margin:4px 0">${strokeInfo.text}</div>`}
     }
     h+=`</div>`;
   }
@@ -3809,9 +3809,92 @@ function renderLgMatches(){
 }
 
 // ── Team Modal ──
+
+function openLgPlayerModal(playerName,courseName,rIdx){
+  const crs=courses[courseName];
+  // Find all matches this player is in
+  const playerMatches=[];
+  for(const m of lgMatches){
+    const t1t=lgTeamByLabel(m.t1);const t2t=lgTeamByLabel(m.t2);
+    let f=0,b=0,hi=0,team='',isFound=false;
+    if(t1t&&t1t.p1===playerName){f=m.p1f;b=m.p1b;hi=t1t.p1hi[m.round-1]||0;team=t1t.name;isFound=true}
+    else if(t1t&&t1t.p2===playerName){f=m.p2f;b=m.p2b;hi=t1t.p2hi[m.round-1]||0;team=t1t.name;isFound=true}
+    else if(t2t&&t2t.p1===playerName){f=m.p3f;b=m.p3b;hi=t2t.p1hi[m.round-1]||0;team=t2t.name;isFound=true}
+    else if(t2t&&t2t.p2===playerName){f=m.p4f;b=m.p4b;hi=t2t.p2hi[m.round-1]||0;team=t2t.name;isFound=true}
+    if(!isFound)continue;
+    const oppLabel=(t1t&&(t1t.p1===playerName||t1t.p2===playerName))?m.t2:m.t1;
+    const oppName=lgTeamName(oppLabel);
+    const mCrs=courses[m.course];
+    const ch=m.course?lgGetCH(hi,m.course):0;
+    const hasF=f>0;const hasB=b>0;const hasP=hasF||hasB;
+    let gross=0,strokes=0,par=0,thru=0,ntp=0;
+    if(hasF&&hasB){gross=f+b;strokes=ch;par=mCrs?mCrs.par:0;thru=18}
+    else if(hasF){gross=f;strokes=Math.ceil(ch/2);par=mCrs?mCrs.frontPar||Math.ceil(mCrs.par/2):0;thru=9}
+    else if(hasB){gross=b;strokes=Math.floor(ch/2);par=mCrs?mCrs.backPar||Math.floor(mCrs.par/2):0;thru=9}
+    if(hasP)ntp=(gross-strokes)-par;
+    playerMatches.push({course:m.course||'',oppName,hi,ch,f,b,gross,ntp,thru,hasP,team});
+  }
+
+  // Summary stats
+  let totalNtp=0;let totalRounds=0;let bestNtp=Infinity;
+  for(const pm of playerMatches){if(pm.hasP){totalNtp+=pm.ntp;totalRounds++;if(pm.ntp<bestNtp)bestNtp=pm.ntp}}
+  const avgNtp=totalRounds>0?(totalNtp/totalRounds):0;
+
+  let h='';
+  // Header
+  h+=`<div style="text-align:center;margin-bottom:16px">`;
+  h+=`<div style="font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.4rem;color:var(--cream)">${esc(playerName)}</div>`;
+  if(playerMatches.length)h+=`<div style="font-size:0.72rem;color:var(--text-muted)">${esc(playerMatches[0].team)}</div>`;
+  h+=`</div>`;
+
+  // Stats
+  h+=`<div class="modal-stats" style="margin-bottom:16px">`;
+  h+=`<div class="modal-stat"><div class="modal-stat-label">Avg NTP</div><div class="modal-stat-val">${totalRounds?fmtPar(Math.round(avgNtp*10)/10):'—'}</div></div>`;
+  h+=`<div class="modal-stat"><div class="modal-stat-label">Best NTP</div><div class="modal-stat-val" style="color:${bestNtp<0?'var(--under-par)':bestNtp>0?'var(--over-par)':'var(--even-par)'};${bestNtp<0?'font-weight:700':''}">${bestNtp<Infinity?fmtPar(bestNtp):'—'}</div></div>`;
+  h+=`<div class="modal-stat"><div class="modal-stat-label">Matches</div><div class="modal-stat-val">${totalRounds}</div></div>`;
+  h+=`</div>`;
+
+  // Performance bars (like invitational)
+  if(totalRounds>0){
+    const maxAbs=Math.max(...playerMatches.filter(pm=>pm.hasP).map(pm=>Math.abs(pm.ntp)),1);
+    h+=`<div style="margin-bottom:16px">`;
+    for(const pm of playerMatches){
+      if(!pm.hasP)continue;
+      const pct=maxAbs>0?Math.abs(pm.ntp)/maxAbs*100:0;
+      const isGood=pm.ntp<=0;
+      const barColor=pm.ntp<0?'var(--under-par)':pm.ntp>0?'var(--over-par)':'var(--even-par)';
+      const ntpColor=pm.ntp<0?'var(--under-par)':pm.ntp>0?'var(--over-par)':'var(--even-par)';
+      h+=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">`;
+      h+=`<div style="width:60px;font-size:0.62rem;color:var(--text-muted);text-align:right;flex-shrink:0">vs ${esc(pm.oppName)}</div>`;
+      h+=`<div style="flex:1;height:16px;background:var(--surface-1);border-radius:4px;overflow:hidden;position:relative"><div style="position:absolute;${isGood?'right':'left'}:50%;width:${pct/2}%;height:100%;background:${barColor};opacity:0.6;border-radius:4px"></div></div>`;
+      h+=`<div style="width:32px;font-size:0.72rem;font-weight:${pm.ntp<0?'700':'500'};color:${ntpColor};text-align:left">${fmtPar(pm.ntp)}</div>`;
+      h+=`</div>`;
+    }
+    h+=`</div>`;
+  }
+
+  // Match details
+  h+=`<div style="font-size:0.52rem;font-weight:600;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:8px">MATCH DETAILS</div>`;
+  for(const pm of playerMatches){
+    h+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(245,240,232,0.06)">`;
+    h+=`<div><div style="font-size:0.72rem;color:var(--cream)">vs ${esc(pm.oppName)}</div><div style="font-size:0.58rem;color:var(--text-muted)">${pm.course?esc(pm.course):''} · HI ${pm.hi.toFixed(1)} · CH ${pm.ch}</div></div>`;
+    if(pm.hasP){
+      const ntpC=pm.ntp<0?'var(--under-par)':pm.ntp>0?'var(--over-par)':'var(--even-par)';
+      h+=`<div style="text-align:right"><div style="font-size:0.78rem;font-weight:${pm.ntp<0?'700':'500'};color:${ntpC}">${fmtPar(pm.ntp)}</div><div style="font-size:0.58rem;color:var(--text-muted)">${pm.gross} gross · Thru ${pm.thru}</div></div>`;
+    }else{
+      h+=`<div style="font-size:0.72rem;color:var(--text-muted)">—</div>`;
+    }
+    h+=`</div>`;
+  }
+
+  document.getElementById('lgTeamModalContent').innerHTML=h;
+  document.getElementById('lgTeamModal').classList.add('open');
+  document.querySelector('#lgTeamModal .modal-sheet').scrollTop=0;
+}
+
 function openLgTeamModal(label){
   const team=lgTeamByLabel(label);if(!team)return;
-  const teamMatches=lgMatches.filter(m=>m.t1===label||m.t2===label);
+  const teamMatches=lgMatches.filter(m=>m.t1===label||m.t2===label).sort((a,b)=>{const aH=lgMatchHasScores(a);const bH=lgMatchHasScores(b);const aComplete=aH&&[[a.p1f,a.p1b],[a.p2f,a.p2b],[a.p3f,a.p3b],[a.p4f,a.p4b]].every(([f,bb])=>f>0&&bb>0);const bComplete=bH&&[[b.p1f,b.p1b],[b.p2f,b.p2b],[b.p3f,b.p3b],[b.p4f,b.p4b]].every(([f,bb])=>f>0&&bb>0);const aO=aComplete?0:aH?1:2;const bO=bComplete?0:bH?1:2;return aO-bO});
   const standings=lgCalcStandings();const teamStats=standings.find(s=>s.label===label);
   const rank=standings.findIndex(s=>s.label===label)+1;
 
